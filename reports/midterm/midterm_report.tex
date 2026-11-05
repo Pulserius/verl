@@ -1,0 +1,292 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\newcommand{\system}{\textsc{veRL}}
+
+\usepackage{mlsys2024}
+
+\mlsystitlerunning{Adaptive Rollout Scheduling: Midterm Progress Report}
+
+\begin{document}
+
+\twocolumn[
+\mlsystitle{Adaptive Rollout Scheduling for High-Throughput LLM Reinforcement Learning: Midterm Progress Report}
+
+\mlsysaffiliation{to}{Carnegie Mellon University, Pittsburgh, Pennsylvania, USA}
+
+\mlsyskeywords{Large Language Models, Reinforcement Learning, GRPO, Rollout Scheduling, Distributed Systems, LLM Inference}
+
+\vskip 0.3in
+]
+
+\begin{abstract}
+This report presents the midterm status of our adaptive rollout scheduling
+project. We established a reproducible Group Relative Policy Optimization
+(GRPO) workload in \system{} on NVIDIA V100 GPUs, verified learning on GSM8K,
+collected 800 fixed-policy trajectories, and measured one- and two-GPU static
+baselines plus token-budget and group-size ablations. A 25-step quality anchor
+increased greedy GSM8K reward from 0 to 0.288. After five warmup steps, the
+one-GPU fixed-policy baseline averaged 13.27 seconds per step. Two static
+rollout workers reduced end-to-end step latency by 7.2\%, but made rollout
+generation itself 5.9\% slower, showing that naive scaling is already limited
+by overhead at this workload size. The trace has a response-length coefficient
+of variation of 0.369, and an offline two-worker token-load proxy shows 6.9\%
+lower makespan for an oracle assignment than contiguous equal-count
+partitioning. These results motivate length-aware scheduling while identifying
+response truncation, single-seed measurements, and the lack of an online
+scheduler as the main remaining limitations.
+\end{abstract}
+
+\section{Project Goal}
+
+LLM reinforcement learning alternates rollout generation, reward evaluation,
+and policy updates. Autoregressive response lengths vary substantially, so
+equal-count request assignment can leave one rollout worker processing long
+sequences while another becomes idle. Our project asks whether a lightweight,
+workload-aware scheduler can reduce this straggler effect without changing the
+RL objective or model architecture.
+
+The proposed scheduler estimates generation cost from prompt length and
+observed response history, then assigns requests to minimize the maximum
+worker load. This request-level mechanism is complementary to token-based
+dynamic batching inside an inference engine. \system{} provides the hybrid
+training/inference foundation \cite{sheng2024hybridflow}, while vLLM performs
+rollout generation. At midterm, we have completed baseline construction and
+workload characterization; online scheduler integration is the next phase.
+
+\section{Experimental Method}
+
+\subsection{System and Workload}
+
+Experiments use one or two 32-GB NVIDIA V100-SXM2 GPUs. Because the current
+repository environment targets newer GPUs, we isolated a V100-compatible
+\system{} v0.5 worktree and used CUDA 12.4, PyTorch 2.6.0, Ray 2.43.0, vLLM
+0.8.5, and Transformers 4.51.3. The policy is
+Qwen2.5-0.5B-Instruct and the task is GSM8K. FSDP uses FP16 parameters with
+FP32 reductions because Volta does not natively support BF16.
+
+Each timing step contains 32 trajectories, a maximum prompt length of 256,
+and a maximum response length of 512. Unless an ablation says otherwise, the
+batch contains eight prompts and four responses per prompt. Timing experiments
+freeze policy weights with learning rate zero, use sampling seed zero, disable
+validation, checkpoints, and rollout dumps, and run for 25 steps. We discard
+steps 1--5 and report the mean and sample standard deviation over steps 6--25.
+The throughput metric is the \system{} definition: processed tokens per second
+per GPU \cite{verl2026perf}. A separate learning run uses learning rate
+$10^{-6}$ and validates before and after 25 updates.
+
+\subsection{Reproducibility and Instrumentation}
+
+The launcher records the resolved model, context limits, batch shape, random
+seed, and GPU topology. Console metrics capture generation time, end-to-end
+step time, tokens per second, response lengths, rewards, and memory. A
+one-second \texttt{nvidia-smi} trace records utilization, memory, and power.
+The fixed-policy trace stores all 25 $\times$ 32 trajectories as JSONL. The
+repository includes the launchers, retained raw artifacts, and a standard
+library analysis script that regenerates all CSV summaries.
+
+\section{Progress and Preliminary Results}
+
+\subsection{Learning and Workload Validation}
+
+The quality anchor increased greedy GSM8K exact-answer reward from 0.000 to
+0.288 after 25 GRPO steps. The training batches also produced nonzero rewards
+and actor gradients. This is a learning-path sanity check rather than a
+convergence claim: it is one short run on a small model.
+
+The fixed-policy trace contains 800 trajectories. Table~\ref{tab:lengths}
+shows meaningful heterogeneity even for this compact workload. About 10.9\%
+of tokenized responses reach the nominal 512-token cap; tokenizer accounting
+can exceed the generation cap by a few formatting tokens. Thus the trace is
+useful for scheduler development, but the natural right tail is partially
+censored.
+
+\begin{table}[t]
+\caption{Qwen2.5 fixed-policy response-length distribution.}
+\label{tab:lengths}
+\vskip 0.06in
+\centering
+\begin{small}
+\begin{tabular}{lr}
+\toprule
+Statistic & Response tokens \\
+\midrule
+Mean $\pm$ SD & $314.0 \pm 115.8$ \\
+Coefficient of variation & 0.369 \\
+Median & 297.5 \\
+90th / 95th percentile & 512 / 512 \\
+Maximum tokenized length & 517 \\
+Fraction at nominal cap & 10.9\% \\
+\bottomrule
+\end{tabular}
+\end{small}
+\vskip -0.08in
+\end{table}
+
+\subsection{One- and Two-GPU Static Baselines}
+
+Table~\ref{tab:scale} compares matching fixed-policy runs. Moving from one GPU
+to two static data-parallel rollout workers lowered end-to-end latency from
+13.27 to 12.31 seconds (7.2\%) and raised aggregate throughput by 8.6\%.
+However, generation time rose from 7.29 to 7.72 seconds (5.9\%), and per-GPU
+throughput fell by 45.7\%. Training and log-probability work benefits from data
+parallelism, but equal-count rollout dispatch does not accelerate this small
+generation batch. This is the central systems result at midterm: adding a
+second worker provides only modest end-to-end benefit and exposes substantial
+efficiency loss.
+
+\begin{table}[t]
+\caption{Static scaling, mean $\pm$ SD over steps 6--25. Throughput is tokens/s.}
+\label{tab:scale}
+\vskip 0.06in
+\centering
+\begin{small}
+\begin{tabular}{lrrr}
+\toprule
+GPUs & Gen. (s) & Step (s) & Per-GPU / aggregate \\
+\midrule
+1 & $7.29\!\pm\!0.17$ & $13.27\!\pm\!0.19$ & $1011 / 1011$ \\
+2 & $7.72\!\pm\!0.14$ & $12.31\!\pm\!0.14$ & $549 / 1098$ \\
+\bottomrule
+\end{tabular}
+\end{small}
+\vskip -0.08in
+\end{table}
+
+\subsection{Token-Budget Ablation}
+
+Increasing vLLM's maximum batched-token budget from 1,024 to 4,096 reduced
+generation time by 2.1\% and step time by 1.6\% (Table~\ref{tab:budget}). The
+2,048- and 4,096-token settings are effectively tied in this single run. The
+result suggests that the 1,024-token budget is mildly restrictive, while
+larger budgets do not resolve the dominant overhead. Additional seeds are
+required before treating the small difference as statistically robust.
+
+\begin{table}[t]
+\caption{vLLM token-budget ablation on one V100.}
+\label{tab:budget}
+\vskip 0.06in
+\centering
+\begin{small}
+\begin{tabular}{rrrr}
+\toprule
+Budget & Gen. (s) & Step (s) & Tokens/s/GPU \\
+\midrule
+1,024 & $7.29\!\pm\!0.22$ & $13.26\!\pm\!0.25$ & $1017\!\pm\!66$ \\
+2,048 & $7.15\!\pm\!0.09$ & $13.07\!\pm\!0.10$ & $1029\!\pm\!69$ \\
+4,096 & $7.13\!\pm\!0.18$ & $13.04\!\pm\!0.18$ & $1029\!\pm\!89$ \\
+\bottomrule
+\end{tabular}
+\end{small}
+\vskip -0.08in
+\end{table}
+
+\subsection{Group-Size Ablation and Failure Diagnosis}
+
+The completed $B{=}16,n{=}2$ run averaged 13.33 seconds per step, while the
+matching $B{=}8,n{=}4$ run averaged 13.04 seconds, a small 2.2\% difference.
+The intended $B{=}4,n{=}8$ run failed before model initialization. Its command
+set \texttt{TRAIN\_BATCH\_SIZE=4} and
+\texttt{PPO\_MINI\_BATCH\_SIZE=8}; \system{} v0.5 asserts that the former must
+be at least the latter before multiplying by the number of rollouts. This was
+a configuration error, not an out-of-memory or numerical failure.
+
+The immediate fix is \texttt{PPO\_MINI\_BATCH\_SIZE=4}. We added a launcher
+preflight check and corrected the command. Because PPO batching would then
+differ from the two completed cases, the controlled repair is to rerun all
+three group sizes with mini-batch four. We therefore report the $n{=}8$ cell as
+unavailable at midterm rather than mixing a corrected run into an otherwise
+different optimizer configuration.
+
+\begin{table}[t]
+\caption{Group-size ablation at 32 trajectories per step.}
+\label{tab:groups}
+\vskip 0.06in
+\centering
+\begin{small}
+\begin{tabular}{rrrrl}
+\toprule
+$B$ & $n$ & Gen. (s) & Step (s) & Status \\
+\midrule
+16 & 2 & $7.28\!\pm\!0.10$ & $13.33\!\pm\!0.16$ & complete \\
+8 & 4 & $7.13\!\pm\!0.18$ & $13.04\!\pm\!0.18$ & complete \\
+4 & 8 & -- & -- & config rejected \\
+\bottomrule
+\end{tabular}
+\end{small}
+\vskip -0.08in
+\end{table}
+
+\subsection{Offline Scheduling Headroom}
+
+We tokenized each saved response and simulated two-worker assignment per
+step. This analysis is a load proxy, not a runtime result: it assumes response
+token count is proportional to worker cost and, for the oracle, uses future
+response lengths. Contiguous equal-count partitioning had 7.93\% mean overhead
+over ideal balance. Round-robin and random equal-count assignment reduced the
+overhead to 2.99\% and 5.08\%, respectively; longest-processing-time-first
+(LPT) using true lengths reduced it to 0.38\%. Oracle LPT lowered proxy
+makespan by 6.9\% relative to contiguous partitioning. This establishes useful
+headroom while setting an upper-bound target for a causal predictor.
+
+\section{Status Relative to the Proposal}
+
+Completed work includes the isolated \system{}/vLLM environment, reproducible
+GRPO launchers, GSM8K quality validation, clean fixed-policy timing, external
+GPU traces, a two-worker static baseline, a fixed-policy rollout corpus, and
+initial group-size and batching-capacity ablations. These deliver the
+proposal's first two milestones: a reproducible baseline and workload
+characterization.
+
+The adaptive scheduler is not yet integrated into the online rollout path.
+The proposal anticipated broader 4--8 GPU and 1.5B--8B experiments, but current
+allocation availability led us to prioritize a correct 0.5B baseline on one
+and two V100s. No reportable Qwen3 experiments were completed before the
+midterm deadline. Qwen3, with longer thinking-mode responses, is deferred to
+the later-work phase rather than mixed with the controlled Qwen2.5 results.
+
+\section{Limitations and Next Steps}
+
+The current timing tables contain one experiment seed; within-run step
+variation is not a substitute for independent repeats. The response cap
+censors the tail, the group-size matrix is missing $n{=}8$, and the offline
+oracle cannot be deployed because true response length is unknown at dispatch
+time. Moreover, two GPUs are insufficient for a strong scaling conclusion.
+
+Our next steps are:
+
+\begin{enumerate}
+    \item rerun all three group sizes with PPO mini-batch four;
+    \item repeat one- and two-GPU timing at two additional rollout seeds;
+    \item implement static, random, prompt-length, and history-based policies
+          behind a common scheduler interface;
+    \item validate offline predictions against measured worker completion and
+          end-to-end latency on at least two GPUs;
+    \item add Qwen3 thinking-mode and larger response caps as a later-work,
+          high-variance workload; and
+    \item expand to more workers and report scheduling overhead, utilization,
+          memory, and quality alongside throughput.
+\end{enumerate}
+
+\section{Conclusion}
+
+The project has progressed from proposal to a measured, reproducible baseline.
+The system learns, the retained trace demonstrates meaningful response-length
+variation, and naive two-GPU scaling improves end-to-end latency by only 7.2\%
+while slowing generation. The preliminary offline analysis indicates up to
+6.9\% token-load makespan headroom over contiguous equal-count assignment.
+These findings justify the next phase: converting length estimates into an
+online scheduler and measuring whether proxy balance translates into real
+rollout and training speedup.
+
+\bibliography{references}
+\bibliographystyle{mlsys2024}
+
+\end{document}

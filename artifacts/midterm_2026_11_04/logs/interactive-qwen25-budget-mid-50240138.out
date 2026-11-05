@@ -1,0 +1,875 @@
++ module load anaconda3/2024.10-1
+++ /usr/share/lmod/lmod/libexec/lmod bash load anaconda3/2024.10-1
++ eval '__LMOD_REF_COUNT_ACLOCAL_PATH=/opt/packages/anaconda3-2024.10-1/share/aclocal:1;' export '__LMOD_REF_COUNT_ACLOCAL_PATH;' 'ACLOCAL_PATH=/opt/packages/anaconda3-2024.10-1/share/aclocal;' export 'ACLOCAL_PATH;' '__LMOD_REF_COUNT_CMAKE_PREFIX_PATH=/opt/packages/anaconda3-2024.10-1:1;' export '__LMOD_REF_COUNT_CMAKE_PREFIX_PATH;' 'CMAKE_PREFIX_PATH=/opt/packages/anaconda3-2024.10-1;' export 'CMAKE_PREFIX_PATH;' 'CONDA_PKGS_DIRS=\$HOME/.conda/pkgs/;' export 'CONDA_PKGS_DIRS;' '__LMOD_REF_COUNT_CPLUS_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include:1;' export '__LMOD_REF_COUNT_CPLUS_INCLUDE_PATH;' 'CPLUS_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include;' export 'CPLUS_INCLUDE_PATH;' '__LMOD_REF_COUNT_C_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include:1;' export '__LMOD_REF_COUNT_C_INCLUDE_PATH;' 'C_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include;' export 'C_INCLUDE_PATH;' '__LMOD_REF_COUNT_INCLUDE=/opt/packages/anaconda3-2024.10-1/include:1;' export '__LMOD_REF_COUNT_INCLUDE;' 'INCLUDE=/opt/packages/anaconda3-2024.10-1/include;' export 'INCLUDE;' '__LMOD_REF_COUNT_LOADEDMODULES=allocations/1.0:1\;psc.allocations.user/1.0:1\;anaconda3/2024.10-1:1;' export '__LMOD_REF_COUNT_LOADEDMODULES;' 'LOADEDMODULES=allocations/1.0:psc.allocations.user/1.0:anaconda3/2024.10-1;' export 'LOADEDMODULES;' '__LMOD_REF_COUNT_MANPATH=/usr/share/lmod/lmod/share/man:1\;/opt/puppetlabs/puppet/share/man:1\;/opt/packages/anaconda3-2024.10-1/man:1\;/opt/packages/anaconda3-2024.10-1/share/man:1;' export '__LMOD_REF_COUNT_MANPATH;' 'MANPATH=/usr/share/lmod/lmod/share/man::/opt/puppetlabs/puppet/share/man:/opt/packages/anaconda3-2024.10-1/man:/opt/packages/anaconda3-2024.10-1/share/man;' export 'MANPATH;' 'MODULEPATH=/etc/scl/modulefiles:/opt/modulefiles/production:/opt/modulefiles/preproduction:/opt/modulefiles/deprecated:/usr/share/modulefiles:/usr/share/modulefiles/Linux:/usr/share/modulefiles/Core:/usr/share/lmod/lmod/modulefiles/Core;' export 'MODULEPATH;' '__LMOD_REF_COUNT_PATH=/opt/packages/anaconda3-2024.10-1/bin:1\;/opt/packages/anaconda3-2024.10-1/condabin:1\;/jet/home/hchen58/.local/bin:3\;/jet/home/hchen58/bin:3\;/opt/packages/psc.allocations.user/bin:1\;/opt/packages/allocations/bin:1\;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:1\;/usr/local/bin:1\;/usr/bin:1\;/usr/local/sbin:1\;/usr/sbin:1\;/opt/packages/interact/bin:1\;/opt/puppetlabs/bin:1\;/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:1\;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim:1;' export '__LMOD_REF_COUNT_PATH;' 'PATH=/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim;' export 'PATH;' '__LMOD_REF_COUNT_PKG_CONFIG_PATH=/opt/packages/anaconda3-2024.10-1/lib/pkgconfig:1;' export '__LMOD_REF_COUNT_PKG_CONFIG_PATH;' 'PKG_CONFIG_PATH=/opt/packages/anaconda3-2024.10-1/lib/pkgconfig;' export 'PKG_CONFIG_PATH;' '__LMOD_REF_COUNT__LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:1\;/opt/modulefiles/production/psc.allocations.user/1.0.lua:1\;/opt/modulefiles/production/anaconda3/2024.10-1.lua:1;' export '__LMOD_REF_COUNT__LMFILES_;' '_LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:/opt/modulefiles/production/psc.allocations.user/1.0.lua:/opt/modulefiles/production/anaconda3/2024.10-1.lua;' export '_LMFILES_;' '_ModuleTable001_=X01vZHVsZVRhYmxlXz17WyJNVHZlcnNpb24iXT0zLFsiY19yZWJ1aWxkVGltZSJdPWZhbHNlLFsiY19zaG9ydFRpbWUiXT1mYWxzZSxkZXB0aFQ9e30sZmFtaWx5PXt9LG1UPXthbGxvY2F0aW9ucz17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vYWxsb2NhdGlvbnMvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJhbGxvY2F0aW9ucy8xLjAiLFsibG9hZE9yZGVyIl09MSxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbGxvY2F0aW9ucyIsfSxhbmFjb25kYTM9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2FuYWNvbmRhMy8yMDI0LjEwLTEubHVhIixbImZ1bGxOYW1lIl09ImFuYWNv;' export '_ModuleTable001_;' '_ModuleTable002_=bmRhMy8yMDI0LjEwLTEiLFsibG9hZE9yZGVyIl09Myxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbmFjb25kYTMvMjAyNC4xMC0xIix9LFsicHNjLmFsbG9jYXRpb25zLnVzZXIiXT17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vcHNjLmFsbG9jYXRpb25zLnVzZXIvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlci8xLjAiLFsibG9hZE9yZGVyIl09Mixwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlciIsfSx9LG1wYXRoQT17Ii9ldGMvc2NsL21vZHVsZWZpbGVzIiwiL29w;' export '_ModuleTable002_;' '_ModuleTable003_=dC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9wcmVwcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkIiwiL3Vzci9zaGFyZS9tb2R1bGVmaWxlcyIsIi91c3Ivc2hhcmUvbW9kdWxlZmlsZXMvTGludXgiLCIvdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmUiLCIvdXNyL3NoYXJlL2xtb2QvbG1vZC9tb2R1bGVmaWxlcy9Db3JlIix9LFsic3lzdGVtQmFzZU1QQVRIIl09Ii9ldGMvc2NsL21vZHVsZWZpbGVzOi9vcHQvbW9kdWxlZmlsZXMvcHJvZHVjdGlvbjovb3B0L21vZHVsZWZpbGVzL3ByZXByb2R1Y3Rpb246L29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkOi91c3Ivc2hhcmUvbW9kdWxlZmlsZXM6L3Vzci9zaGFyZS9tb2R1;' export '_ModuleTable003_;' '_ModuleTable004_=bGVmaWxlcy9MaW51eDovdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmU6L3Vzci9zaGFyZS9sbW9kL2xtb2QvbW9kdWxlZmlsZXMvQ29yZSIsfQ==;' export '_ModuleTable004_;' '_ModuleTable_Sz_=4;' export '_ModuleTable_Sz_;' '__LMOD_STACK_CONDA_PKGS_DIRS=JEhPTUUvLmNvbmRhL3BrZ3Mv;' export '__LMOD_STACK_CONDA_PKGS_DIRS;' source '/opt/packages/anaconda3-2024.10-1/etc/profile.d/conda.sh;' conda 'activate;'
+++ __LMOD_REF_COUNT_ACLOCAL_PATH=/opt/packages/anaconda3-2024.10-1/share/aclocal:1
+++ export __LMOD_REF_COUNT_ACLOCAL_PATH
+++ ACLOCAL_PATH=/opt/packages/anaconda3-2024.10-1/share/aclocal
+++ export ACLOCAL_PATH
+++ __LMOD_REF_COUNT_CMAKE_PREFIX_PATH=/opt/packages/anaconda3-2024.10-1:1
+++ export __LMOD_REF_COUNT_CMAKE_PREFIX_PATH
+++ CMAKE_PREFIX_PATH=/opt/packages/anaconda3-2024.10-1
+++ export CMAKE_PREFIX_PATH
+++ CONDA_PKGS_DIRS='$HOME/.conda/pkgs/'
+++ export CONDA_PKGS_DIRS
+++ __LMOD_REF_COUNT_CPLUS_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include:1
+++ export __LMOD_REF_COUNT_CPLUS_INCLUDE_PATH
+++ CPLUS_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include
+++ export CPLUS_INCLUDE_PATH
+++ __LMOD_REF_COUNT_C_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include:1
+++ export __LMOD_REF_COUNT_C_INCLUDE_PATH
+++ C_INCLUDE_PATH=/opt/packages/anaconda3-2024.10-1/include
+++ export C_INCLUDE_PATH
+++ __LMOD_REF_COUNT_INCLUDE=/opt/packages/anaconda3-2024.10-1/include:1
+++ export __LMOD_REF_COUNT_INCLUDE
+++ INCLUDE=/opt/packages/anaconda3-2024.10-1/include
+++ export INCLUDE
+++ __LMOD_REF_COUNT_LOADEDMODULES='allocations/1.0:1;psc.allocations.user/1.0:1;anaconda3/2024.10-1:1'
+++ export __LMOD_REF_COUNT_LOADEDMODULES
+++ LOADEDMODULES=allocations/1.0:psc.allocations.user/1.0:anaconda3/2024.10-1
+++ export LOADEDMODULES
+++ __LMOD_REF_COUNT_MANPATH='/usr/share/lmod/lmod/share/man:1;/opt/puppetlabs/puppet/share/man:1;/opt/packages/anaconda3-2024.10-1/man:1;/opt/packages/anaconda3-2024.10-1/share/man:1'
+++ export __LMOD_REF_COUNT_MANPATH
+++ MANPATH=/usr/share/lmod/lmod/share/man::/opt/puppetlabs/puppet/share/man:/opt/packages/anaconda3-2024.10-1/man:/opt/packages/anaconda3-2024.10-1/share/man
+++ export MANPATH
+++ MODULEPATH=/etc/scl/modulefiles:/opt/modulefiles/production:/opt/modulefiles/preproduction:/opt/modulefiles/deprecated:/usr/share/modulefiles:/usr/share/modulefiles/Linux:/usr/share/modulefiles/Core:/usr/share/lmod/lmod/modulefiles/Core
+++ export MODULEPATH
+++ __LMOD_REF_COUNT_PATH='/opt/packages/anaconda3-2024.10-1/bin:1;/opt/packages/anaconda3-2024.10-1/condabin:1;/jet/home/hchen58/.local/bin:3;/jet/home/hchen58/bin:3;/opt/packages/psc.allocations.user/bin:1;/opt/packages/allocations/bin:1;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:1;/usr/local/bin:1;/usr/bin:1;/usr/local/sbin:1;/usr/sbin:1;/opt/packages/interact/bin:1;/opt/puppetlabs/bin:1;/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:1;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim:1'
+++ export __LMOD_REF_COUNT_PATH
+++ PATH=/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
+++ export PATH
+++ __LMOD_REF_COUNT_PKG_CONFIG_PATH=/opt/packages/anaconda3-2024.10-1/lib/pkgconfig:1
+++ export __LMOD_REF_COUNT_PKG_CONFIG_PATH
+++ PKG_CONFIG_PATH=/opt/packages/anaconda3-2024.10-1/lib/pkgconfig
+++ export PKG_CONFIG_PATH
+++ __LMOD_REF_COUNT__LMFILES_='/opt/modulefiles/production/allocations/1.0.lua:1;/opt/modulefiles/production/psc.allocations.user/1.0.lua:1;/opt/modulefiles/production/anaconda3/2024.10-1.lua:1'
+++ export __LMOD_REF_COUNT__LMFILES_
+++ _LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:/opt/modulefiles/production/psc.allocations.user/1.0.lua:/opt/modulefiles/production/anaconda3/2024.10-1.lua
+++ export _LMFILES_
+++ _ModuleTable001_=X01vZHVsZVRhYmxlXz17WyJNVHZlcnNpb24iXT0zLFsiY19yZWJ1aWxkVGltZSJdPWZhbHNlLFsiY19zaG9ydFRpbWUiXT1mYWxzZSxkZXB0aFQ9e30sZmFtaWx5PXt9LG1UPXthbGxvY2F0aW9ucz17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vYWxsb2NhdGlvbnMvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJhbGxvY2F0aW9ucy8xLjAiLFsibG9hZE9yZGVyIl09MSxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbGxvY2F0aW9ucyIsfSxhbmFjb25kYTM9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2FuYWNvbmRhMy8yMDI0LjEwLTEubHVhIixbImZ1bGxOYW1lIl09ImFuYWNv
+++ export _ModuleTable001_
+++ _ModuleTable002_=bmRhMy8yMDI0LjEwLTEiLFsibG9hZE9yZGVyIl09Myxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbmFjb25kYTMvMjAyNC4xMC0xIix9LFsicHNjLmFsbG9jYXRpb25zLnVzZXIiXT17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vcHNjLmFsbG9jYXRpb25zLnVzZXIvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlci8xLjAiLFsibG9hZE9yZGVyIl09Mixwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlciIsfSx9LG1wYXRoQT17Ii9ldGMvc2NsL21vZHVsZWZpbGVzIiwiL29w
+++ export _ModuleTable002_
+++ _ModuleTable003_=dC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9wcmVwcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkIiwiL3Vzci9zaGFyZS9tb2R1bGVmaWxlcyIsIi91c3Ivc2hhcmUvbW9kdWxlZmlsZXMvTGludXgiLCIvdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmUiLCIvdXNyL3NoYXJlL2xtb2QvbG1vZC9tb2R1bGVmaWxlcy9Db3JlIix9LFsic3lzdGVtQmFzZU1QQVRIIl09Ii9ldGMvc2NsL21vZHVsZWZpbGVzOi9vcHQvbW9kdWxlZmlsZXMvcHJvZHVjdGlvbjovb3B0L21vZHVsZWZpbGVzL3ByZXByb2R1Y3Rpb246L29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkOi91c3Ivc2hhcmUvbW9kdWxlZmlsZXM6L3Vzci9zaGFyZS9tb2R1
+++ export _ModuleTable003_
+++ _ModuleTable004_=bGVmaWxlcy9MaW51eDovdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmU6L3Vzci9zaGFyZS9sbW9kL2xtb2QvbW9kdWxlZmlsZXMvQ29yZSIsfQ==
+++ export _ModuleTable004_
+++ _ModuleTable_Sz_=4
+++ export _ModuleTable_Sz_
+++ __LMOD_STACK_CONDA_PKGS_DIRS=JEhPTUUvLmNvbmRhL3BrZ3Mv
+++ export __LMOD_STACK_CONDA_PKGS_DIRS
+++ source /opt/packages/anaconda3-2024.10-1/etc/profile.d/conda.sh
++++ export CONDA_EXE=/opt/packages/anaconda3-2024.10-1/bin/conda
++++ CONDA_EXE=/opt/packages/anaconda3-2024.10-1/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/packages/anaconda3-2024.10-1/bin/python
++++ CONDA_PYTHON_EXE=/opt/packages/anaconda3-2024.10-1/bin/python
++++ '[' -z '' ']'
++++ export CONDA_SHLVL=0
++++ CONDA_SHLVL=0
++++ '[' -n '' ']'
++++++ dirname /opt/packages/anaconda3-2024.10-1/bin/conda
+++++ dirname /opt/packages/anaconda3-2024.10-1/bin
++++ PATH=/opt/packages/anaconda3-2024.10-1/condabin:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
++++ export PATH
++++ '[' -z '' ']'
++++ PS1=
+++ conda activate
+++ local cmd=activate
+++ case "$cmd" in
+++ __conda_activate activate
+++ '[' -n '' ']'
+++ local ask_conda
++++ PS1=
++++ __conda_exe shell.posix activate
++++ /opt/packages/anaconda3-2024.10-1/bin/conda shell.posix activate
+++ ask_conda='PS1='\''(base) '\''
+export PATH='\''/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim'\''
+export CONDA_PREFIX='\''/opt/packages/anaconda3-2024.10-1'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/packages/anaconda3-2024.10-1/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/packages/anaconda3-2024.10-1/bin/python'\''
+. "/opt/packages/anaconda3-2024.10-1/etc/conda/activate.d/libglib_activate.sh"'
+++ eval 'PS1='\''(base) '\''
+export PATH='\''/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim'\''
+export CONDA_PREFIX='\''/opt/packages/anaconda3-2024.10-1'\''
+export CONDA_SHLVL='\''1'\''
+export CONDA_DEFAULT_ENV='\''base'\''
+export CONDA_PROMPT_MODIFIER='\''(base) '\''
+export CONDA_EXE='\''/opt/packages/anaconda3-2024.10-1/bin/conda'\''
+export _CE_M='\'''\''
+export _CE_CONDA='\'''\''
+export CONDA_PYTHON_EXE='\''/opt/packages/anaconda3-2024.10-1/bin/python'\''
+. "/opt/packages/anaconda3-2024.10-1/etc/conda/activate.d/libglib_activate.sh"'
++++ PS1='(base) '
++++ export PATH=/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
++++ PATH=/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
++++ export CONDA_PREFIX=/opt/packages/anaconda3-2024.10-1
++++ CONDA_PREFIX=/opt/packages/anaconda3-2024.10-1
++++ export CONDA_SHLVL=1
++++ CONDA_SHLVL=1
++++ export CONDA_DEFAULT_ENV=base
++++ CONDA_DEFAULT_ENV=base
++++ export 'CONDA_PROMPT_MODIFIER=(base) '
++++ CONDA_PROMPT_MODIFIER='(base) '
++++ export CONDA_EXE=/opt/packages/anaconda3-2024.10-1/bin/conda
++++ CONDA_EXE=/opt/packages/anaconda3-2024.10-1/bin/conda
++++ export _CE_M=
++++ _CE_M=
++++ export _CE_CONDA=
++++ _CE_CONDA=
++++ export CONDA_PYTHON_EXE=/opt/packages/anaconda3-2024.10-1/bin/python
++++ CONDA_PYTHON_EXE=/opt/packages/anaconda3-2024.10-1/bin/python
++++ . /opt/packages/anaconda3-2024.10-1/etc/conda/activate.d/libglib_activate.sh
+++++ export GSETTINGS_SCHEMA_DIR_CONDA_BACKUP=
+++++ GSETTINGS_SCHEMA_DIR_CONDA_BACKUP=
+++++ export GSETTINGS_SCHEMA_DIR=/opt/packages/anaconda3-2024.10-1/share/glib-2.0/schemas
+++++ GSETTINGS_SCHEMA_DIR=/opt/packages/anaconda3-2024.10-1/share/glib-2.0/schemas
+++ __conda_hashr
+++ '[' -n '' ']'
+++ '[' -n '' ']'
+++ hash -r
+++ : -s sh
++ eval
++ ret=0
++ /usr/share/lmod/8.2.7/libexec/log_modules load anaconda3/2024.10-1
++ return 0
++ module load cuda/12.4.0
+++ /usr/share/lmod/lmod/libexec/lmod bash load cuda/12.4.0
++ eval '__LMOD_REF_COUNT_CPATH=/opt/packages/cuda/v12.4.0/include:1;' export '__LMOD_REF_COUNT_CPATH;' 'CPATH=/opt/packages/cuda/v12.4.0/include;' export 'CPATH;' 'CUDA_HOME=/opt/packages/cuda/v12.4.0;' export 'CUDA_HOME;' 'CUDA_PATH=/opt/packages/cuda/v12.4.0;' export 'CUDA_PATH;' '__LMOD_REF_COUNT_INCLUDE=/opt/packages/cuda/v12.4.0/include:1\;/opt/packages/anaconda3-2024.10-1/include:1;' export '__LMOD_REF_COUNT_INCLUDE;' 'INCLUDE=/opt/packages/cuda/v12.4.0/include:/opt/packages/anaconda3-2024.10-1/include;' export 'INCLUDE;' '__LMOD_REF_COUNT_LD_LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:1\;/opt/packages/cuda/v12.4.0/nvvm/lib64:1\;/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64:1;' export '__LMOD_REF_COUNT_LD_LIBRARY_PATH;' 'LD_LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:/opt/packages/cuda/v12.4.0/nvvm/lib64:/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64;' export 'LD_LIBRARY_PATH;' '__LMOD_REF_COUNT_LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:1\;/opt/packages/cuda/v12.4.0/nvvm/lib64:1\;/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64:1;' export '__LMOD_REF_COUNT_LIBRARY_PATH;' 'LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:/opt/packages/cuda/v12.4.0/nvvm/lib64:/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64;' export 'LIBRARY_PATH;' '__LMOD_REF_COUNT_LOADEDMODULES=allocations/1.0:1\;psc.allocations.user/1.0:1\;anaconda3/2024.10-1:1\;cuda/12.4.0:1;' export '__LMOD_REF_COUNT_LOADEDMODULES;' 'LOADEDMODULES=allocations/1.0:psc.allocations.user/1.0:anaconda3/2024.10-1:cuda/12.4.0;' export 'LOADEDMODULES;' '__LMOD_REF_COUNT_MANPATH=/opt/packages/cuda/v12.4.0/gds/man:1\;/usr/share/lmod/lmod/share/man:1\;/opt/puppetlabs/puppet/share/man:1\;/opt/packages/anaconda3-2024.10-1/man:1\;/opt/packages/anaconda3-2024.10-1/share/man:1;' export '__LMOD_REF_COUNT_MANPATH;' 'MANPATH=/opt/packages/cuda/v12.4.0/gds/man:/usr/share/lmod/lmod/share/man::/opt/puppetlabs/puppet/share/man:/opt/packages/anaconda3-2024.10-1/man:/opt/packages/anaconda3-2024.10-1/share/man;' export 'MANPATH;' 'MODULEPATH=/etc/scl/modulefiles:/opt/modulefiles/production:/opt/modulefiles/preproduction:/opt/modulefiles/deprecated:/usr/share/modulefiles:/usr/share/modulefiles/Linux:/usr/share/modulefiles/Core:/usr/share/lmod/lmod/modulefiles/Core;' export 'MODULEPATH;' '__LMOD_REF_COUNT_PATH=/opt/packages/cuda/v12.4.0/bin:1\;/opt/packages/cuda/v12.4.0/libnvvp:1\;/opt/packages/anaconda3-2024.10-1/bin:2\;/opt/packages/anaconda3-2024.10-1/condabin:2\;/jet/home/hchen58/.local/bin:3\;/jet/home/hchen58/bin:3\;/opt/packages/psc.allocations.user/bin:1\;/opt/packages/allocations/bin:1\;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:1\;/usr/local/bin:1\;/usr/bin:1\;/usr/local/sbin:1\;/usr/sbin:1\;/opt/packages/interact/bin:1\;/opt/puppetlabs/bin:1\;/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:1\;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim:1;' export '__LMOD_REF_COUNT_PATH;' 'PATH=/opt/packages/cuda/v12.4.0/bin:/opt/packages/cuda/v12.4.0/libnvvp:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim;' export 'PATH;' '__LMOD_REF_COUNT_PKG_CONFIG_PATH=/opt/packages/cuda/v12.4.0/lib64/pkgconfig:1\;/opt/packages/anaconda3-2024.10-1/lib/pkgconfig:1;' export '__LMOD_REF_COUNT_PKG_CONFIG_PATH;' 'PKG_CONFIG_PATH=/opt/packages/cuda/v12.4.0/lib64/pkgconfig:/opt/packages/anaconda3-2024.10-1/lib/pkgconfig;' export 'PKG_CONFIG_PATH;' '__LMOD_REF_COUNT__LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:1\;/opt/modulefiles/production/psc.allocations.user/1.0.lua:1\;/opt/modulefiles/production/anaconda3/2024.10-1.lua:1\;/opt/modulefiles/production/cuda/12.4.0.lua:1;' export '__LMOD_REF_COUNT__LMFILES_;' '_LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:/opt/modulefiles/production/psc.allocations.user/1.0.lua:/opt/modulefiles/production/anaconda3/2024.10-1.lua:/opt/modulefiles/production/cuda/12.4.0.lua;' export '_LMFILES_;' '_ModuleTable001_=X01vZHVsZVRhYmxlXz17WyJNVHZlcnNpb24iXT0zLFsiY19yZWJ1aWxkVGltZSJdPWZhbHNlLFsiY19zaG9ydFRpbWUiXT1mYWxzZSxkZXB0aFQ9e30sZmFtaWx5PXt9LG1UPXthbGxvY2F0aW9ucz17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vYWxsb2NhdGlvbnMvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJhbGxvY2F0aW9ucy8xLjAiLFsibG9hZE9yZGVyIl09MSxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbGxvY2F0aW9ucyIsfSxhbmFjb25kYTM9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2FuYWNvbmRhMy8yMDI0LjEwLTEubHVhIixbImZ1bGxOYW1lIl09ImFuYWNv;' export '_ModuleTable001_;' '_ModuleTable002_=bmRhMy8yMDI0LjEwLTEiLFsibG9hZE9yZGVyIl09Myxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbmFjb25kYTMvMjAyNC4xMC0xIix9LGN1ZGE9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2N1ZGEvMTIuNC4wLmx1YSIsWyJmdWxsTmFtZSJdPSJjdWRhLzEyLjQuMCIsWyJsb2FkT3JkZXIiXT00LHByb3BUPXt9LFsic3RhY2tEZXB0aCJdPTAsWyJzdGF0dXMiXT0iYWN0aXZlIixbInVzZXJOYW1lIl09ImN1ZGEvMTIuNC4wIix9LFsicHNjLmFsbG9jYXRpb25zLnVzZXIiXT17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vcHNjLmFsbG9jYXRpb25zLnVzZXIvMS4wLmx1YSIs;' export '_ModuleTable002_;' '_ModuleTable003_=WyJmdWxsTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlci8xLjAiLFsibG9hZE9yZGVyIl09Mixwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlciIsfSx9LG1wYXRoQT17Ii9ldGMvc2NsL21vZHVsZWZpbGVzIiwiL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9wcmVwcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkIiwiL3Vzci9zaGFyZS9tb2R1bGVmaWxlcyIsIi91c3Ivc2hhcmUvbW9kdWxlZmlsZXMvTGludXgiLCIvdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmUiLCIvdXNyL3NoYXJlL2xtb2QvbG1vZC9tb2R1bGVmaWxl;' export '_ModuleTable003_;' '_ModuleTable004_=cy9Db3JlIix9LFsic3lzdGVtQmFzZU1QQVRIIl09Ii9ldGMvc2NsL21vZHVsZWZpbGVzOi9vcHQvbW9kdWxlZmlsZXMvcHJvZHVjdGlvbjovb3B0L21vZHVsZWZpbGVzL3ByZXByb2R1Y3Rpb246L29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkOi91c3Ivc2hhcmUvbW9kdWxlZmlsZXM6L3Vzci9zaGFyZS9tb2R1bGVmaWxlcy9MaW51eDovdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmU6L3Vzci9zaGFyZS9sbW9kL2xtb2QvbW9kdWxlZmlsZXMvQ29yZSIsfQ==;' export '_ModuleTable004_;' '_ModuleTable_Sz_=4;' export '_ModuleTable_Sz_;'
+++ __LMOD_REF_COUNT_CPATH=/opt/packages/cuda/v12.4.0/include:1
+++ export __LMOD_REF_COUNT_CPATH
+++ CPATH=/opt/packages/cuda/v12.4.0/include
+++ export CPATH
+++ CUDA_HOME=/opt/packages/cuda/v12.4.0
+++ export CUDA_HOME
+++ CUDA_PATH=/opt/packages/cuda/v12.4.0
+++ export CUDA_PATH
+++ __LMOD_REF_COUNT_INCLUDE='/opt/packages/cuda/v12.4.0/include:1;/opt/packages/anaconda3-2024.10-1/include:1'
+++ export __LMOD_REF_COUNT_INCLUDE
+++ INCLUDE=/opt/packages/cuda/v12.4.0/include:/opt/packages/anaconda3-2024.10-1/include
+++ export INCLUDE
+++ __LMOD_REF_COUNT_LD_LIBRARY_PATH='/opt/packages/cuda/v12.4.0/lib64:1;/opt/packages/cuda/v12.4.0/nvvm/lib64:1;/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64:1'
+++ export __LMOD_REF_COUNT_LD_LIBRARY_PATH
+++ LD_LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:/opt/packages/cuda/v12.4.0/nvvm/lib64:/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64
+++ export LD_LIBRARY_PATH
+++ __LMOD_REF_COUNT_LIBRARY_PATH='/opt/packages/cuda/v12.4.0/lib64:1;/opt/packages/cuda/v12.4.0/nvvm/lib64:1;/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64:1'
+++ export __LMOD_REF_COUNT_LIBRARY_PATH
+++ LIBRARY_PATH=/opt/packages/cuda/v12.4.0/lib64:/opt/packages/cuda/v12.4.0/nvvm/lib64:/opt/packages/cuda/v12.4.0/extras/CUPTI/lib64
+++ export LIBRARY_PATH
+++ __LMOD_REF_COUNT_LOADEDMODULES='allocations/1.0:1;psc.allocations.user/1.0:1;anaconda3/2024.10-1:1;cuda/12.4.0:1'
+++ export __LMOD_REF_COUNT_LOADEDMODULES
+++ LOADEDMODULES=allocations/1.0:psc.allocations.user/1.0:anaconda3/2024.10-1:cuda/12.4.0
+++ export LOADEDMODULES
+++ __LMOD_REF_COUNT_MANPATH='/opt/packages/cuda/v12.4.0/gds/man:1;/usr/share/lmod/lmod/share/man:1;/opt/puppetlabs/puppet/share/man:1;/opt/packages/anaconda3-2024.10-1/man:1;/opt/packages/anaconda3-2024.10-1/share/man:1'
+++ export __LMOD_REF_COUNT_MANPATH
+++ MANPATH=/opt/packages/cuda/v12.4.0/gds/man:/usr/share/lmod/lmod/share/man::/opt/puppetlabs/puppet/share/man:/opt/packages/anaconda3-2024.10-1/man:/opt/packages/anaconda3-2024.10-1/share/man
+++ export MANPATH
+++ MODULEPATH=/etc/scl/modulefiles:/opt/modulefiles/production:/opt/modulefiles/preproduction:/opt/modulefiles/deprecated:/usr/share/modulefiles:/usr/share/modulefiles/Linux:/usr/share/modulefiles/Core:/usr/share/lmod/lmod/modulefiles/Core
+++ export MODULEPATH
+++ __LMOD_REF_COUNT_PATH='/opt/packages/cuda/v12.4.0/bin:1;/opt/packages/cuda/v12.4.0/libnvvp:1;/opt/packages/anaconda3-2024.10-1/bin:2;/opt/packages/anaconda3-2024.10-1/condabin:2;/jet/home/hchen58/.local/bin:3;/jet/home/hchen58/bin:3;/opt/packages/psc.allocations.user/bin:1;/opt/packages/allocations/bin:1;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:1;/usr/local/bin:1;/usr/bin:1;/usr/local/sbin:1;/usr/sbin:1;/opt/packages/interact/bin:1;/opt/puppetlabs/bin:1;/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:1;/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim:1'
+++ export __LMOD_REF_COUNT_PATH
+++ PATH=/opt/packages/cuda/v12.4.0/bin:/opt/packages/cuda/v12.4.0/libnvvp:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
+++ export PATH
+++ __LMOD_REF_COUNT_PKG_CONFIG_PATH='/opt/packages/cuda/v12.4.0/lib64/pkgconfig:1;/opt/packages/anaconda3-2024.10-1/lib/pkgconfig:1'
+++ export __LMOD_REF_COUNT_PKG_CONFIG_PATH
+++ PKG_CONFIG_PATH=/opt/packages/cuda/v12.4.0/lib64/pkgconfig:/opt/packages/anaconda3-2024.10-1/lib/pkgconfig
+++ export PKG_CONFIG_PATH
+++ __LMOD_REF_COUNT__LMFILES_='/opt/modulefiles/production/allocations/1.0.lua:1;/opt/modulefiles/production/psc.allocations.user/1.0.lua:1;/opt/modulefiles/production/anaconda3/2024.10-1.lua:1;/opt/modulefiles/production/cuda/12.4.0.lua:1'
+++ export __LMOD_REF_COUNT__LMFILES_
+++ _LMFILES_=/opt/modulefiles/production/allocations/1.0.lua:/opt/modulefiles/production/psc.allocations.user/1.0.lua:/opt/modulefiles/production/anaconda3/2024.10-1.lua:/opt/modulefiles/production/cuda/12.4.0.lua
+++ export _LMFILES_
+++ _ModuleTable001_=X01vZHVsZVRhYmxlXz17WyJNVHZlcnNpb24iXT0zLFsiY19yZWJ1aWxkVGltZSJdPWZhbHNlLFsiY19zaG9ydFRpbWUiXT1mYWxzZSxkZXB0aFQ9e30sZmFtaWx5PXt9LG1UPXthbGxvY2F0aW9ucz17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vYWxsb2NhdGlvbnMvMS4wLmx1YSIsWyJmdWxsTmFtZSJdPSJhbGxvY2F0aW9ucy8xLjAiLFsibG9hZE9yZGVyIl09MSxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbGxvY2F0aW9ucyIsfSxhbmFjb25kYTM9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2FuYWNvbmRhMy8yMDI0LjEwLTEubHVhIixbImZ1bGxOYW1lIl09ImFuYWNv
+++ export _ModuleTable001_
+++ _ModuleTable002_=bmRhMy8yMDI0LjEwLTEiLFsibG9hZE9yZGVyIl09Myxwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJhbmFjb25kYTMvMjAyNC4xMC0xIix9LGN1ZGE9e1siZm4iXT0iL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uL2N1ZGEvMTIuNC4wLmx1YSIsWyJmdWxsTmFtZSJdPSJjdWRhLzEyLjQuMCIsWyJsb2FkT3JkZXIiXT00LHByb3BUPXt9LFsic3RhY2tEZXB0aCJdPTAsWyJzdGF0dXMiXT0iYWN0aXZlIixbInVzZXJOYW1lIl09ImN1ZGEvMTIuNC4wIix9LFsicHNjLmFsbG9jYXRpb25zLnVzZXIiXT17WyJmbiJdPSIvb3B0L21vZHVsZWZpbGVzL3Byb2R1Y3Rpb24vcHNjLmFsbG9jYXRpb25zLnVzZXIvMS4wLmx1YSIs
+++ export _ModuleTable002_
+++ _ModuleTable003_=WyJmdWxsTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlci8xLjAiLFsibG9hZE9yZGVyIl09Mixwcm9wVD17fSxbInN0YWNrRGVwdGgiXT0wLFsic3RhdHVzIl09ImFjdGl2ZSIsWyJ1c2VyTmFtZSJdPSJwc2MuYWxsb2NhdGlvbnMudXNlciIsfSx9LG1wYXRoQT17Ii9ldGMvc2NsL21vZHVsZWZpbGVzIiwiL29wdC9tb2R1bGVmaWxlcy9wcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9wcmVwcm9kdWN0aW9uIiwiL29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkIiwiL3Vzci9zaGFyZS9tb2R1bGVmaWxlcyIsIi91c3Ivc2hhcmUvbW9kdWxlZmlsZXMvTGludXgiLCIvdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmUiLCIvdXNyL3NoYXJlL2xtb2QvbG1vZC9tb2R1bGVmaWxl
+++ export _ModuleTable003_
+++ _ModuleTable004_=cy9Db3JlIix9LFsic3lzdGVtQmFzZU1QQVRIIl09Ii9ldGMvc2NsL21vZHVsZWZpbGVzOi9vcHQvbW9kdWxlZmlsZXMvcHJvZHVjdGlvbjovb3B0L21vZHVsZWZpbGVzL3ByZXByb2R1Y3Rpb246L29wdC9tb2R1bGVmaWxlcy9kZXByZWNhdGVkOi91c3Ivc2hhcmUvbW9kdWxlZmlsZXM6L3Vzci9zaGFyZS9tb2R1bGVmaWxlcy9MaW51eDovdXNyL3NoYXJlL21vZHVsZWZpbGVzL0NvcmU6L3Vzci9zaGFyZS9sbW9kL2xtb2QvbW9kdWxlZmlsZXMvQ29yZSIsfQ==
+++ export _ModuleTable004_
+++ _ModuleTable_Sz_=4
+++ export _ModuleTable_Sz_
+++ : -s sh
++ eval
++ ret=0
++ /usr/share/lmod/8.2.7/libexec/log_modules load cuda/12.4.0
++ return 0
++ source /jet/home/hchen58/verl/local/grpo_baseline/common_v100_env.sh
+++ VERL_V100_SOURCE=/ocean/projects/cis260267p/hchen58/verl_project/source/verl-v0.5.0-v100
+++ VERL_V100_ENV=/ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100
+++ VERL_STORAGE=/ocean/projects/cis260267p/hchen58/verl_project
+++ V100_CONSTRAINTS=/jet/home/hchen58/verl/local/grpo_baseline/constraints-v100.txt
+++ export PATH=/ocean/projects/cis260267p/hchen58/verl_project/tools/uv:/opt/packages/cuda/v12.4.0/bin:/opt/packages/cuda/v12.4.0/libnvvp:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
+++ PATH=/ocean/projects/cis260267p/hchen58/verl_project/tools/uv:/opt/packages/cuda/v12.4.0/bin:/opt/packages/cuda/v12.4.0/libnvvp:/opt/packages/anaconda3-2024.10-1/bin:/opt/packages/anaconda3-2024.10-1/condabin:/jet/home/hchen58/.local/bin:/jet/home/hchen58/bin:/opt/packages/psc.allocations.user/bin:/opt/packages/allocations/bin:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/remote-cli:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin:/opt/packages/interact/bin:/opt/puppetlabs/bin:/jet/home/hchen58/.vscode-server/data/User/globalStorage/github.copilot-chat/debugCommand:/jet/home/hchen58/.vscode-server/cli/servers/Stable-261c84cb1eddf11235f9e2c921425e9663fbe556/server/bin/copilot-shim
+++ export UV_CACHE_DIR=/ocean/projects/cis260267p/hchen58/verl_project/cache/uv
+++ UV_CACHE_DIR=/ocean/projects/cis260267p/hchen58/verl_project/cache/uv
+++ export HF_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/huggingface
+++ HF_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/huggingface
+++ export HUGGINGFACE_HUB_CACHE=/ocean/projects/cis260267p/hchen58/verl_project/cache/huggingface/hub
+++ HUGGINGFACE_HUB_CACHE=/ocean/projects/cis260267p/hchen58/verl_project/cache/huggingface/hub
+++ export TORCH_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/torch
+++ TORCH_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/torch
+++ export XDG_CACHE_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/xdg-v100
+++ XDG_CACHE_HOME=/ocean/projects/cis260267p/hchen58/verl_project/cache/xdg-v100
+++ export WANDB_DIR=/ocean/projects/cis260267p/hchen58/verl_project/logs/wandb
+++ WANDB_DIR=/ocean/projects/cis260267p/hchen58/verl_project/logs/wandb
+++ export WANDB_MODE=disabled
+++ WANDB_MODE=disabled
+++ export PYTHONNOUSERSITE=1
+++ PYTHONNOUSERSITE=1
+++ export TOKENIZERS_PARALLELISM=false
+++ TOKENIZERS_PARALLELISM=false
+++ unset HIP_VISIBLE_DEVICES
+++ unset ROCR_VISIBLE_DEVICES
+++ export VLLM_USE_V1=0
+++ VLLM_USE_V1=0
+++ export VLLM_ATTENTION_BACKEND=XFORMERS
+++ VLLM_ATTENTION_BACKEND=XFORMERS
+++ export VERL_ATTENTION_IMPLEMENTATION=sdpa
+++ VERL_ATTENTION_IMPLEMENTATION=sdpa
+++ [[ -n /local ]]
+++ export TMPDIR=/local/verl-v100-50240138/tmp
+++ TMPDIR=/local/verl-v100-50240138/tmp
+++ export RAY_TMPDIR=/local/verl-v100-50240138/ray
+++ RAY_TMPDIR=/local/verl-v100-50240138/ray
+++ mkdir -p /local/verl-v100-50240138/tmp /local/verl-v100-50240138/ray
+++ mkdir -p /ocean/projects/cis260267p/hchen58/verl_project/data /ocean/projects/cis260267p/hchen58/verl_project/checkpoints /ocean/projects/cis260267p/hchen58/verl_project/logs /ocean/projects/cis260267p/hchen58/verl_project/logs/wandb /ocean/projects/cis260267p/hchen58/verl_project/profiles
++ cd /ocean/projects/cis260267p/hchen58/verl_project/source/verl-v0.5.0-v100
++ export RAY_task_events_report_interval_ms=0
++ RAY_task_events_report_interval_ms=0
++ [[ ! -x /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/bin/python ]]
++ [[ ! -f /ocean/projects/cis260267p/hchen58/verl_project/data/gsm8k/train.parquet ]]
++ MODEL_PATH=Qwen/Qwen2.5-0.5B-Instruct
++ MODEL_TAG=Qwen2.5-0.5B-Instruct
++ DOWNLOAD_MODEL=0
++ MAX_PROMPT_LENGTH=256
++ MAX_RESPONSE_LENGTH=512
++ TRAIN_BATCH_SIZE=8
++ ROLLOUT_N=4
++ PPO_MINI_BATCH_SIZE=8
++ PPO_MICRO_BATCH_SIZE=2
++ MAX_NUM_BATCHED_TOKENS=2048
++ MAX_NUM_SEQS=32
++ TOTAL_TRAINING_STEPS=25
++ ROLLOUT_SEED=0
++ ROLLOUT_TEMPERATURE=1.0
++ ROLLOUT_TOP_P=1.0
++ ROLLOUT_TOP_K=-1
++ GPU_MEMORY_UTILIZATION=0.30
++ ACTOR_LR=0
++ KL_LOSS_COEF=0.001
++ N_GPUS=1
++ TENSOR_PARALLEL_SIZE=1
++ VALIDATE_BEFORE=false
++ TEST_FREQ=-1
++ SAVE_FREQ=-1
++ VAL_DO_SAMPLE=false
++ VAL_TEMPERATURE=0
++ VAL_TOP_P=1.0
++ VAL_TOP_K=-1
++ DUMP_ROLLOUTS=false
++ RUN_KIND=perf-v100
++ RUN_TAG=midterm-qwen25-budget-mid
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 256 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 512 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 8 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 4 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 8 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 2 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 2048 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 32 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 25 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 0 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 1 =~ ^[0-9]+$ ]]
++ for value in "${MAX_PROMPT_LENGTH}" "${MAX_RESPONSE_LENGTH}" "${TRAIN_BATCH_SIZE}" "${ROLLOUT_N}" "${PPO_MINI_BATCH_SIZE}" "${PPO_MICRO_BATCH_SIZE}" "${MAX_NUM_BATCHED_TOKENS}" "${MAX_NUM_SEQS}" "${TOTAL_TRAINING_STEPS}" "${ROLLOUT_SEED}" "${N_GPUS}" "${TENSOR_PARALLEL_SIZE}"
++ [[ ! 1 =~ ^[0-9]+$ ]]
++ for value in "${TEST_FREQ}" "${SAVE_FREQ}" "${ROLLOUT_TOP_K}" "${VAL_TOP_K}"
++ [[ ! -1 =~ ^-?[0-9]+$ ]]
++ for value in "${TEST_FREQ}" "${SAVE_FREQ}" "${ROLLOUT_TOP_K}" "${VAL_TOP_K}"
++ [[ ! -1 =~ ^-?[0-9]+$ ]]
++ for value in "${TEST_FREQ}" "${SAVE_FREQ}" "${ROLLOUT_TOP_K}" "${VAL_TOP_K}"
++ [[ ! -1 =~ ^-?[0-9]+$ ]]
++ for value in "${TEST_FREQ}" "${SAVE_FREQ}" "${ROLLOUT_TOP_K}" "${VAL_TOP_K}"
++ [[ ! -1 =~ ^-?[0-9]+$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 1.0 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 1.0 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 0.30 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 0 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 0.001 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 0 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${ROLLOUT_TEMPERATURE}" "${ROLLOUT_TOP_P}" "${GPU_MEMORY_UTILIZATION}" "${ACTOR_LR}" "${KL_LOSS_COEF}" "${VAL_TEMPERATURE}" "${VAL_TOP_P}"
++ [[ ! 1.0 =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]
++ for value in "${VALIDATE_BEFORE}" "${VAL_DO_SAMPLE}" "${DUMP_ROLLOUTS}"
++ [[ false != true ]]
++ [[ false != false ]]
++ for value in "${VALIDATE_BEFORE}" "${VAL_DO_SAMPLE}" "${DUMP_ROLLOUTS}"
++ [[ false != true ]]
++ [[ false != false ]]
++ for value in "${VALIDATE_BEFORE}" "${VAL_DO_SAMPLE}" "${DUMP_ROLLOUTS}"
++ [[ false != true ]]
++ [[ false != false ]]
++ [[ 0 != 0 ]]
++ for value in "${MODEL_TAG}" "${RUN_KIND}" "${RUN_TAG}"
++ [[ ! Qwen2.5-0.5B-Instruct =~ ^[A-Za-z0-9._-]+$ ]]
++ for value in "${MODEL_TAG}" "${RUN_KIND}" "${RUN_TAG}"
++ [[ ! perf-v100 =~ ^[A-Za-z0-9._-]+$ ]]
++ for value in "${MODEL_TAG}" "${RUN_KIND}" "${RUN_TAG}"
++ [[ ! midterm-qwen25-budget-mid =~ ^[A-Za-z0-9._-]+$ ]]
++ MAX_MODEL_LEN=768
++ TOTAL_TRAJECTORIES=32
++ ((  MAX_PROMPT_LENGTH == 0 || MAX_RESPONSE_LENGTH == 0 || TRAIN_BATCH_SIZE == 0 || ROLLOUT_N == 0  ))
++ ((  PPO_MICRO_BATCH_SIZE == 0 || PPO_MINI_BATCH_SIZE % PPO_MICRO_BATCH_SIZE != 0  ))
++ ((  TOTAL_TRAJECTORIES % PPO_MINI_BATCH_SIZE != 0  ))
++ ((  MAX_NUM_BATCHED_TOKENS < MAX_MODEL_LEN  ))
++ ((  N_GPUS == 0 || TENSOR_PARALLEL_SIZE == 0 || N_GPUS % TENSOR_PARALLEL_SIZE != 0  ))
++ RUN_ID=perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138
++ GPU_LOG=/ocean/projects/cis260267p/hchen58/verl_project/profiles/perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138-gpu.csv
++ ROLLOUT_DIR=/ocean/projects/cis260267p/hchen58/verl_project/rollouts/perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138/train
++ [[ 0 == 1 ]]
++ echo RUN_ID=perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138
+RUN_ID=perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138
++ echo MODEL_PATH=Qwen/Qwen2.5-0.5B-Instruct
+MODEL_PATH=Qwen/Qwen2.5-0.5B-Instruct
++ echo 'WORKLOAD=8 prompts x 4 responses = 32 trajectories/step'
+WORKLOAD=8 prompts x 4 responses = 32 trajectories/step
++ echo 'CONTEXT=256 prompt + 512 response = 768 max tokens'
+CONTEXT=256 prompt + 512 response = 768 max tokens
++ echo 'SYSTEM=1 GPUs, tensor_parallel=1, actor_lr=0'
+SYSTEM=1 GPUs, tensor_parallel=1, actor_lr=0
++ echo 'OBSERVABILITY=validate_before=false, test_freq=-1, save_freq=-1, dump_rollouts=false'
+OBSERVABILITY=validate_before=false, test_freq=-1, save_freq=-1, dump_rollouts=false
++ nvidia-smi
+Wed Nov  4 21:34:55 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 580.178.04             Driver Version: 580.178.04     CUDA Version: 13.0     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  Tesla V100-SXM2-32GB           On  |   00000000:15:00.0 Off |                    0 |
+| N/A   31C    P0             39W /  300W |       0MiB /  32768MiB |      0%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
++ /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/bin/python -c 'import ray, torch, transformers, verl, vllm; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0), "torch", torch.__version__, "cuda", torch.version.cuda, "ray", ray.__version__, "vllm", vllm.__version__, "transformers", transformers.__version__)'
+INFO 11-04 21:34:59 [importing.py:53] Triton module has been replaced with a placeholder.
+INFO 11-04 21:35:00 [__init__.py:239] Automatically detected platform cuda.
+Tesla V100-SXM2-32GB torch 2.6.0+cu124 cuda 12.4 ray 2.43.0 vllm 0.8.5 transformers 4.51.3
++ MONITOR_PID=66210
++ trap 'kill "${MONITOR_PID}" 2>/dev/null || true' EXIT
++ nvidia-smi --query-gpu=timestamp,index,name,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw --format=csv --loop=1
++ TRAIN_CMD=("${VERL_V100_ENV}/bin/python" -m verl.trainer.main_ppo algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=False "data.train_files=${VERL_STORAGE}/data/gsm8k/train.parquet" "data.val_files=${VERL_STORAGE}/data/gsm8k/test.parquet" "data.train_batch_size=${TRAIN_BATCH_SIZE}" "data.max_prompt_length=${MAX_PROMPT_LENGTH}" "data.max_response_length=${MAX_RESPONSE_LENGTH}" data.filter_overlong_prompts=True data.truncation=error data.shuffle=False "actor_rollout_ref.model.path=${MODEL_PATH}" actor_rollout_ref.model.use_remove_padding=False actor_rollout_ref.model.enable_gradient_checkpointing=True "actor_rollout_ref.actor.optim.lr=${ACTOR_LR}" "actor_rollout_ref.actor.ppo_mini_batch_size=${PPO_MINI_BATCH_SIZE}" "actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=${PPO_MICRO_BATCH_SIZE}" actor_rollout_ref.actor.ppo_epochs=1 actor_rollout_ref.actor.use_dynamic_bsz=False actor_rollout_ref.actor.use_torch_compile=False actor_rollout_ref.actor.use_kl_loss=True "actor_rollout_ref.actor.kl_loss_coef=${KL_LOSS_COEF}" actor_rollout_ref.actor.kl_loss_type=low_var_kl actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False +actor_rollout_ref.actor.fsdp_config.model_dtype=fp32 +actor_rollout_ref.actor.fsdp_config.mixed_precision.param_dtype=fp16 +actor_rollout_ref.actor.fsdp_config.mixed_precision.reduce_dtype=fp32 +actor_rollout_ref.actor.fsdp_config.mixed_precision.buffer_dtype=fp32 actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.dtype=float16 "actor_rollout_ref.rollout.temperature=${ROLLOUT_TEMPERATURE}" "actor_rollout_ref.rollout.top_p=${ROLLOUT_TOP_P}" "actor_rollout_ref.rollout.top_k=${ROLLOUT_TOP_K}" "actor_rollout_ref.rollout.tensor_model_parallel_size=${TENSOR_PARALLEL_SIZE}" "actor_rollout_ref.rollout.gpu_memory_utilization=${GPU_MEMORY_UTILIZATION}" actor_rollout_ref.rollout.enforce_eager=True actor_rollout_ref.rollout.free_cache_engine=True "actor_rollout_ref.rollout.n=${ROLLOUT_N}" "actor_rollout_ref.rollout.max_model_len=${MAX_MODEL_LEN}" "actor_rollout_ref.rollout.max_num_batched_tokens=${MAX_NUM_BATCHED_TOKENS}" "actor_rollout_ref.rollout.max_num_seqs=${MAX_NUM_SEQS}" actor_rollout_ref.rollout.enable_chunked_prefill=False +actor_rollout_ref.rollout.enable_prefix_caching=False "+actor_rollout_ref.rollout.seed=${ROLLOUT_SEED}" "actor_rollout_ref.rollout.val_kwargs.do_sample=${VAL_DO_SAMPLE}" "actor_rollout_ref.rollout.val_kwargs.temperature=${VAL_TEMPERATURE}" "actor_rollout_ref.rollout.val_kwargs.top_p=${VAL_TOP_P}" "actor_rollout_ref.rollout.val_kwargs.top_k=${VAL_TOP_K}" actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=2 actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=2 actor_rollout_ref.ref.fsdp_config.param_offload=True +actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 +actor_rollout_ref.ref.fsdp_config.mixed_precision.param_dtype=fp16 +actor_rollout_ref.ref.fsdp_config.mixed_precision.reduce_dtype=fp32 +actor_rollout_ref.ref.fsdp_config.mixed_precision.buffer_dtype=fp32 trainer.balance_batch=True trainer.critic_warmup=0 'trainer.logger=["console"]' trainer.project_name=adaptive-rollout-baselines "trainer.experiment_name=${RUN_ID}" "trainer.n_gpus_per_node=${N_GPUS}" trainer.nnodes=1 "trainer.val_before_train=${VALIDATE_BEFORE}" "trainer.test_freq=${TEST_FREQ}" "trainer.save_freq=${SAVE_FREQ}" "trainer.total_training_steps=${TOTAL_TRAINING_STEPS}" trainer.resume_mode=disable "trainer.default_local_dir=${VERL_STORAGE}/checkpoints/${RUN_ID}")
++ [[ false == true ]]
++ /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/bin/python -m verl.trainer.main_ppo algorithm.adv_estimator=grpo algorithm.use_kl_in_reward=False data.train_files=/ocean/projects/cis260267p/hchen58/verl_project/data/gsm8k/train.parquet data.val_files=/ocean/projects/cis260267p/hchen58/verl_project/data/gsm8k/test.parquet data.train_batch_size=8 data.max_prompt_length=256 data.max_response_length=512 data.filter_overlong_prompts=True data.truncation=error data.shuffle=False actor_rollout_ref.model.path=Qwen/Qwen2.5-0.5B-Instruct actor_rollout_ref.model.use_remove_padding=False actor_rollout_ref.model.enable_gradient_checkpointing=True actor_rollout_ref.actor.optim.lr=0 actor_rollout_ref.actor.ppo_mini_batch_size=8 actor_rollout_ref.actor.ppo_micro_batch_size_per_gpu=2 actor_rollout_ref.actor.ppo_epochs=1 actor_rollout_ref.actor.use_dynamic_bsz=False actor_rollout_ref.actor.use_torch_compile=False actor_rollout_ref.actor.use_kl_loss=True actor_rollout_ref.actor.kl_loss_coef=0.001 actor_rollout_ref.actor.kl_loss_type=low_var_kl actor_rollout_ref.actor.fsdp_config.param_offload=False actor_rollout_ref.actor.fsdp_config.optimizer_offload=False +actor_rollout_ref.actor.fsdp_config.model_dtype=fp32 +actor_rollout_ref.actor.fsdp_config.mixed_precision.param_dtype=fp16 +actor_rollout_ref.actor.fsdp_config.mixed_precision.reduce_dtype=fp32 +actor_rollout_ref.actor.fsdp_config.mixed_precision.buffer_dtype=fp32 actor_rollout_ref.rollout.name=vllm actor_rollout_ref.rollout.dtype=float16 actor_rollout_ref.rollout.temperature=1.0 actor_rollout_ref.rollout.top_p=1.0 actor_rollout_ref.rollout.top_k=-1 actor_rollout_ref.rollout.tensor_model_parallel_size=1 actor_rollout_ref.rollout.gpu_memory_utilization=0.30 actor_rollout_ref.rollout.enforce_eager=True actor_rollout_ref.rollout.free_cache_engine=True actor_rollout_ref.rollout.n=4 actor_rollout_ref.rollout.max_model_len=768 actor_rollout_ref.rollout.max_num_batched_tokens=2048 actor_rollout_ref.rollout.max_num_seqs=32 actor_rollout_ref.rollout.enable_chunked_prefill=False +actor_rollout_ref.rollout.enable_prefix_caching=False +actor_rollout_ref.rollout.seed=0 actor_rollout_ref.rollout.val_kwargs.do_sample=false actor_rollout_ref.rollout.val_kwargs.temperature=0 actor_rollout_ref.rollout.val_kwargs.top_p=1.0 actor_rollout_ref.rollout.val_kwargs.top_k=-1 actor_rollout_ref.rollout.log_prob_micro_batch_size_per_gpu=2 actor_rollout_ref.ref.log_prob_micro_batch_size_per_gpu=2 actor_rollout_ref.ref.fsdp_config.param_offload=True +actor_rollout_ref.ref.fsdp_config.model_dtype=fp16 +actor_rollout_ref.ref.fsdp_config.mixed_precision.param_dtype=fp16 +actor_rollout_ref.ref.fsdp_config.mixed_precision.reduce_dtype=fp32 +actor_rollout_ref.ref.fsdp_config.mixed_precision.buffer_dtype=fp32 trainer.balance_batch=True trainer.critic_warmup=0 'trainer.logger=["console"]' trainer.project_name=adaptive-rollout-baselines trainer.experiment_name=perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138 trainer.n_gpus_per_node=1 trainer.nnodes=1 trainer.val_before_train=false trainer.test_freq=-1 trainer.save_freq=-1 trainer.total_training_steps=25 trainer.resume_mode=disable trainer.default_local_dir=/ocean/projects/cis260267p/hchen58/verl_project/checkpoints/perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138
+2026-11-04 21:35:09,789	INFO worker.py:1832 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+[36m(TaskRunner pid=69448)[0m TaskRunner hostname: v006.ib.bridges2.psc.edu, PID: 69448
+[36m(TaskRunner pid=69448)[0m {'actor_rollout_ref': {'actor': {'checkpoint': {'load_contents': ['model',
+[36m(TaskRunner pid=69448)[0m                                                                   'optimizer',
+[36m(TaskRunner pid=69448)[0m                                                                   'extra'],
+[36m(TaskRunner pid=69448)[0m                                                 'save_contents': ['model',
+[36m(TaskRunner pid=69448)[0m                                                                   'optimizer',
+[36m(TaskRunner pid=69448)[0m                                                                   'extra']},
+[36m(TaskRunner pid=69448)[0m                                  'clip_ratio': 0.2,
+[36m(TaskRunner pid=69448)[0m                                  'clip_ratio_c': 3.0,
+[36m(TaskRunner pid=69448)[0m                                  'clip_ratio_high': 0.2,
+[36m(TaskRunner pid=69448)[0m                                  'clip_ratio_low': 0.2,
+[36m(TaskRunner pid=69448)[0m                                  'entropy_checkpointing': False,
+[36m(TaskRunner pid=69448)[0m                                  'entropy_coeff': 0,
+[36m(TaskRunner pid=69448)[0m                                  'entropy_from_logits_with_chunking': False,
+[36m(TaskRunner pid=69448)[0m                                  'fsdp_config': {'forward_prefetch': False,
+[36m(TaskRunner pid=69448)[0m                                                  'fsdp_size': -1,
+[36m(TaskRunner pid=69448)[0m                                                  'mixed_precision': {'buffer_dtype': 'fp32',
+[36m(TaskRunner pid=69448)[0m                                                                      'param_dtype': 'fp16',
+[36m(TaskRunner pid=69448)[0m                                                                      'reduce_dtype': 'fp32'},
+[36m(TaskRunner pid=69448)[0m                                                  'model_dtype': 'fp32',
+[36m(TaskRunner pid=69448)[0m                                                  'offload_policy': False,
+[36m(TaskRunner pid=69448)[0m                                                  'optimizer_offload': False,
+[36m(TaskRunner pid=69448)[0m                                                  'param_offload': False,
+[36m(TaskRunner pid=69448)[0m                                                  'reshard_after_forward': True,
+[36m(TaskRunner pid=69448)[0m                                                  'wrap_policy': {'min_num_params': 0}},
+[36m(TaskRunner pid=69448)[0m                                  'grad_clip': 1.0,
+[36m(TaskRunner pid=69448)[0m                                  'kl_loss_coef': 0.001,
+[36m(TaskRunner pid=69448)[0m                                  'kl_loss_type': 'low_var_kl',
+[36m(TaskRunner pid=69448)[0m                                  'loss_agg_mode': 'token-mean',
+[36m(TaskRunner pid=69448)[0m                                  'optim': {'lr': 0,
+[36m(TaskRunner pid=69448)[0m                                            'lr_warmup_steps': -1,
+[36m(TaskRunner pid=69448)[0m                                            'lr_warmup_steps_ratio': 0.0,
+[36m(TaskRunner pid=69448)[0m                                            'min_lr_ratio': 0.0,
+[36m(TaskRunner pid=69448)[0m                                            'num_cycles': 0.5,
+[36m(TaskRunner pid=69448)[0m                                            'total_training_steps': -1,
+[36m(TaskRunner pid=69448)[0m                                            'warmup_style': 'constant',
+[36m(TaskRunner pid=69448)[0m                                            'weight_decay': 0.01},
+[36m(TaskRunner pid=69448)[0m                                  'policy_loss': {'clip_cov_lb': 1.0,
+[36m(TaskRunner pid=69448)[0m                                                  'clip_cov_ratio': 0.0002,
+[36m(TaskRunner pid=69448)[0m                                                  'clip_cov_ub': 5.0,
+[36m(TaskRunner pid=69448)[0m                                                  'kl_cov_ratio': 0.0002,
+[36m(TaskRunner pid=69448)[0m                                                  'loss_mode': 'vanilla',
+[36m(TaskRunner pid=69448)[0m                                                  'ppo_kl_coef': 0.1},
+[36m(TaskRunner pid=69448)[0m                                  'ppo_epochs': 1,
+[36m(TaskRunner pid=69448)[0m                                  'ppo_max_token_len_per_gpu': 16384,
+[36m(TaskRunner pid=69448)[0m                                  'ppo_micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m                                  'ppo_micro_batch_size_per_gpu': 2,
+[36m(TaskRunner pid=69448)[0m                                  'ppo_mini_batch_size': 8,
+[36m(TaskRunner pid=69448)[0m                                  'shuffle': False,
+[36m(TaskRunner pid=69448)[0m                                  'strategy': 'fsdp',
+[36m(TaskRunner pid=69448)[0m                                  'ulysses_sequence_parallel_size': 1,
+[36m(TaskRunner pid=69448)[0m                                  'use_dynamic_bsz': False,
+[36m(TaskRunner pid=69448)[0m                                  'use_kl_loss': True,
+[36m(TaskRunner pid=69448)[0m                                  'use_torch_compile': False},
+[36m(TaskRunner pid=69448)[0m                        'hybrid_engine': True,
+[36m(TaskRunner pid=69448)[0m                        'model': {'custom_chat_template': None,
+[36m(TaskRunner pid=69448)[0m                                  'enable_activation_offload': False,
+[36m(TaskRunner pid=69448)[0m                                  'enable_gradient_checkpointing': True,
+[36m(TaskRunner pid=69448)[0m                                  'exclude_modules': None,
+[36m(TaskRunner pid=69448)[0m                                  'external_lib': None,
+[36m(TaskRunner pid=69448)[0m                                  'fused_kernel_options': {'impl_backend': 'torch'},
+[36m(TaskRunner pid=69448)[0m                                  'lora_alpha': 16,
+[36m(TaskRunner pid=69448)[0m                                  'lora_rank': 0,
+[36m(TaskRunner pid=69448)[0m                                  'override_config': {},
+[36m(TaskRunner pid=69448)[0m                                  'path': 'Qwen/Qwen2.5-0.5B-Instruct',
+[36m(TaskRunner pid=69448)[0m                                  'target_modules': 'all-linear',
+[36m(TaskRunner pid=69448)[0m                                  'trust_remote_code': False,
+[36m(TaskRunner pid=69448)[0m                                  'use_fused_kernels': False,
+[36m(TaskRunner pid=69448)[0m                                  'use_liger': False,
+[36m(TaskRunner pid=69448)[0m                                  'use_remove_padding': False,
+[36m(TaskRunner pid=69448)[0m                                  'use_shm': False},
+[36m(TaskRunner pid=69448)[0m                        'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(TaskRunner pid=69448)[0m                                     'all_ranks': False,
+[36m(TaskRunner pid=69448)[0m                                     'discrete': False,
+[36m(TaskRunner pid=69448)[0m                                     'ranks': []},
+[36m(TaskRunner pid=69448)[0m                        'ref': {'entropy_checkpointing': False,
+[36m(TaskRunner pid=69448)[0m                                'entropy_from_logits_with_chunking': False,
+[36m(TaskRunner pid=69448)[0m                                'fsdp_config': {'forward_prefetch': False,
+[36m(TaskRunner pid=69448)[0m                                                'mixed_precision': {'buffer_dtype': 'fp32',
+[36m(TaskRunner pid=69448)[0m                                                                    'param_dtype': 'fp16',
+[36m(TaskRunner pid=69448)[0m                                                                    'reduce_dtype': 'fp32'},
+[36m(TaskRunner pid=69448)[0m                                                'model_dtype': 'fp16',
+[36m(TaskRunner pid=69448)[0m                                                'param_offload': True,
+[36m(TaskRunner pid=69448)[0m                                                'reshard_after_forward': True,
+[36m(TaskRunner pid=69448)[0m                                                'wrap_policy': {'min_num_params': 0}},
+[36m(TaskRunner pid=69448)[0m                                'log_prob_max_token_len_per_gpu': 16384,
+[36m(TaskRunner pid=69448)[0m                                'log_prob_micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m                                'log_prob_micro_batch_size_per_gpu': 2,
+[36m(TaskRunner pid=69448)[0m                                'log_prob_use_dynamic_bsz': False,
+[36m(TaskRunner pid=69448)[0m                                'strategy': 'fsdp',
+[36m(TaskRunner pid=69448)[0m                                'ulysses_sequence_parallel_size': 1,
+[36m(TaskRunner pid=69448)[0m                                'use_torch_compile': False},
+[36m(TaskRunner pid=69448)[0m                        'rollout': {'agent': {'agent_loop_config_path': None,
+[36m(TaskRunner pid=69448)[0m                                              'custom_async_server': {'name': None,
+[36m(TaskRunner pid=69448)[0m                                                                      'path': None},
+[36m(TaskRunner pid=69448)[0m                                              'num_workers': 8},
+[36m(TaskRunner pid=69448)[0m                                    'calculate_log_probs': False,
+[36m(TaskRunner pid=69448)[0m                                    'disable_log_stats': True,
+[36m(TaskRunner pid=69448)[0m                                    'do_sample': True,
+[36m(TaskRunner pid=69448)[0m                                    'dtype': 'float16',
+[36m(TaskRunner pid=69448)[0m                                    'enable_chunked_prefill': False,
+[36m(TaskRunner pid=69448)[0m                                    'enable_prefix_caching': False,
+[36m(TaskRunner pid=69448)[0m                                    'enforce_eager': True,
+[36m(TaskRunner pid=69448)[0m                                    'engine_kwargs': {'sglang': {'attention_backend': None},
+[36m(TaskRunner pid=69448)[0m                                                      'vllm': {'disable_mm_preprocessor_cache': False,
+[36m(TaskRunner pid=69448)[0m                                                               'swap_space': None}},
+[36m(TaskRunner pid=69448)[0m                                    'free_cache_engine': True,
+[36m(TaskRunner pid=69448)[0m                                    'gpu_memory_utilization': 0.3,
+[36m(TaskRunner pid=69448)[0m                                    'ignore_eos': False,
+[36m(TaskRunner pid=69448)[0m                                    'layered_summon': False,
+[36m(TaskRunner pid=69448)[0m                                    'load_format': 'dummy_dtensor',
+[36m(TaskRunner pid=69448)[0m                                    'log_prob_max_token_len_per_gpu': 16384,
+[36m(TaskRunner pid=69448)[0m                                    'log_prob_micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m                                    'log_prob_micro_batch_size_per_gpu': 2,
+[36m(TaskRunner pid=69448)[0m                                    'log_prob_use_dynamic_bsz': False,
+[36m(TaskRunner pid=69448)[0m                                    'max_model_len': 768,
+[36m(TaskRunner pid=69448)[0m                                    'max_num_batched_tokens': 2048,
+[36m(TaskRunner pid=69448)[0m                                    'max_num_seqs': 32,
+[36m(TaskRunner pid=69448)[0m                                    'mode': 'sync',
+[36m(TaskRunner pid=69448)[0m                                    'multi_stage_wake_up': False,
+[36m(TaskRunner pid=69448)[0m                                    'multi_turn': {'completion_callback': None,
+[36m(TaskRunner pid=69448)[0m                                                   'enable': False,
+[36m(TaskRunner pid=69448)[0m                                                   'format': 'hermes',
+[36m(TaskRunner pid=69448)[0m                                                   'interaction_config_path': None,
+[36m(TaskRunner pid=69448)[0m                                                   'max_assistant_turns': None,
+[36m(TaskRunner pid=69448)[0m                                                   'max_parallel_calls': 1,
+[36m(TaskRunner pid=69448)[0m                                                   'max_tool_response_length': 256,
+[36m(TaskRunner pid=69448)[0m                                                   'max_user_turns': None,
+[36m(TaskRunner pid=69448)[0m                                                   'tokenization_sanity_check_mode': 'strict',
+[36m(TaskRunner pid=69448)[0m                                                   'tool_config_path': None,
+[36m(TaskRunner pid=69448)[0m                                                   'tool_response_truncate_side': 'middle',
+[36m(TaskRunner pid=69448)[0m                                                   'use_inference_chat_template': False},
+[36m(TaskRunner pid=69448)[0m                                    'n': 4,
+[36m(TaskRunner pid=69448)[0m                                    'name': 'vllm',
+[36m(TaskRunner pid=69448)[0m                                    'prompt_length': 256,
+[36m(TaskRunner pid=69448)[0m                                    'response_length': 512,
+[36m(TaskRunner pid=69448)[0m                                    'seed': 0,
+[36m(TaskRunner pid=69448)[0m                                    'temperature': 1.0,
+[36m(TaskRunner pid=69448)[0m                                    'tensor_model_parallel_size': 1,
+[36m(TaskRunner pid=69448)[0m                                    'top_k': -1,
+[36m(TaskRunner pid=69448)[0m                                    'top_p': 1.0,
+[36m(TaskRunner pid=69448)[0m                                    'trace': {'backend': None,
+[36m(TaskRunner pid=69448)[0m                                              'token2text': False},
+[36m(TaskRunner pid=69448)[0m                                    'update_weights_bucket_megabytes': 512,
+[36m(TaskRunner pid=69448)[0m                                    'val_kwargs': {'do_sample': False,
+[36m(TaskRunner pid=69448)[0m                                                   'n': 1,
+[36m(TaskRunner pid=69448)[0m                                                   'temperature': 0,
+[36m(TaskRunner pid=69448)[0m                                                   'top_k': -1,
+[36m(TaskRunner pid=69448)[0m                                                   'top_p': 1.0}}},
+[36m(TaskRunner pid=69448)[0m  'algorithm': {'_target_': 'verl.trainer.config.AlgoConfig',
+[36m(TaskRunner pid=69448)[0m                'adv_estimator': 'grpo',
+[36m(TaskRunner pid=69448)[0m                'gamma': 1.0,
+[36m(TaskRunner pid=69448)[0m                'kl_ctrl': {'_target_': 'verl.trainer.config.KLControlConfig',
+[36m(TaskRunner pid=69448)[0m                            'horizon': 10000,
+[36m(TaskRunner pid=69448)[0m                            'kl_coef': 0.001,
+[36m(TaskRunner pid=69448)[0m                            'target_kl': 0.1,
+[36m(TaskRunner pid=69448)[0m                            'type': 'fixed'},
+[36m(TaskRunner pid=69448)[0m                'kl_penalty': 'kl',
+[36m(TaskRunner pid=69448)[0m                'lam': 1.0,
+[36m(TaskRunner pid=69448)[0m                'norm_adv_by_std_in_grpo': True,
+[36m(TaskRunner pid=69448)[0m                'pf_ppo': {'_target_': 'verl.trainer.config.PFPPOConfig',
+[36m(TaskRunner pid=69448)[0m                           'reweight_method': 'pow',
+[36m(TaskRunner pid=69448)[0m                           'weight_pow': 2.0},
+[36m(TaskRunner pid=69448)[0m                'use_kl_in_reward': False,
+[36m(TaskRunner pid=69448)[0m                'use_pf_ppo': False},
+[36m(TaskRunner pid=69448)[0m  'critic': {'_target_': 'verl.trainer.config.FSDPCriticConfig',
+[36m(TaskRunner pid=69448)[0m             'checkpoint': {'load_contents': ['model', 'optimizer', 'extra'],
+[36m(TaskRunner pid=69448)[0m                            'save_contents': ['model', 'optimizer', 'extra']},
+[36m(TaskRunner pid=69448)[0m             'cliprange_value': 0.5,
+[36m(TaskRunner pid=69448)[0m             'forward_max_token_len_per_gpu': 32768,
+[36m(TaskRunner pid=69448)[0m             'forward_micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m             'forward_micro_batch_size_per_gpu': None,
+[36m(TaskRunner pid=69448)[0m             'grad_clip': 1.0,
+[36m(TaskRunner pid=69448)[0m             'loss_agg_mode': 'token-mean',
+[36m(TaskRunner pid=69448)[0m             'model': {'enable_activation_offload': False,
+[36m(TaskRunner pid=69448)[0m                       'enable_gradient_checkpointing': True,
+[36m(TaskRunner pid=69448)[0m                       'external_lib': None,
+[36m(TaskRunner pid=69448)[0m                       'fsdp_config': {'forward_prefetch': False,
+[36m(TaskRunner pid=69448)[0m                                       'fsdp_size': -1,
+[36m(TaskRunner pid=69448)[0m                                       'offload_policy': False,
+[36m(TaskRunner pid=69448)[0m                                       'optimizer_offload': False,
+[36m(TaskRunner pid=69448)[0m                                       'param_offload': False,
+[36m(TaskRunner pid=69448)[0m                                       'reshard_after_forward': True,
+[36m(TaskRunner pid=69448)[0m                                       'wrap_policy': {'min_num_params': 0}},
+[36m(TaskRunner pid=69448)[0m                       'lora_alpha': 16,
+[36m(TaskRunner pid=69448)[0m                       'lora_rank': 0,
+[36m(TaskRunner pid=69448)[0m                       'override_config': {},
+[36m(TaskRunner pid=69448)[0m                       'path': '~/models/deepseek-llm-7b-chat',
+[36m(TaskRunner pid=69448)[0m                       'target_modules': 'all-linear',
+[36m(TaskRunner pid=69448)[0m                       'tokenizer_path': 'Qwen/Qwen2.5-0.5B-Instruct',
+[36m(TaskRunner pid=69448)[0m                       'trust_remote_code': False,
+[36m(TaskRunner pid=69448)[0m                       'use_remove_padding': False,
+[36m(TaskRunner pid=69448)[0m                       'use_shm': False},
+[36m(TaskRunner pid=69448)[0m             'optim': {'lr': 1e-05,
+[36m(TaskRunner pid=69448)[0m                       'lr_warmup_steps_ratio': 0.0,
+[36m(TaskRunner pid=69448)[0m                       'min_lr_ratio': None,
+[36m(TaskRunner pid=69448)[0m                       'total_training_steps': -1,
+[36m(TaskRunner pid=69448)[0m                       'warmup_style': 'constant',
+[36m(TaskRunner pid=69448)[0m                       'weight_decay': 0.01},
+[36m(TaskRunner pid=69448)[0m             'ppo_epochs': 1,
+[36m(TaskRunner pid=69448)[0m             'ppo_max_token_len_per_gpu': 32768,
+[36m(TaskRunner pid=69448)[0m             'ppo_micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m             'ppo_micro_batch_size_per_gpu': None,
+[36m(TaskRunner pid=69448)[0m             'ppo_mini_batch_size': 8,
+[36m(TaskRunner pid=69448)[0m             'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(TaskRunner pid=69448)[0m                          'all_ranks': False,
+[36m(TaskRunner pid=69448)[0m                          'discrete': False,
+[36m(TaskRunner pid=69448)[0m                          'ranks': []},
+[36m(TaskRunner pid=69448)[0m             'rollout_n': 4,
+[36m(TaskRunner pid=69448)[0m             'shuffle': False,
+[36m(TaskRunner pid=69448)[0m             'strategy': 'fsdp',
+[36m(TaskRunner pid=69448)[0m             'ulysses_sequence_parallel_size': 1,
+[36m(TaskRunner pid=69448)[0m             'use_dynamic_bsz': False},
+[36m(TaskRunner pid=69448)[0m  'custom_reward_function': {'name': 'compute_score', 'path': None},
+[36m(TaskRunner pid=69448)[0m  'data': {'custom_cls': {'name': None, 'path': None},
+[36m(TaskRunner pid=69448)[0m           'datagen': {'name': None, 'path': None},
+[36m(TaskRunner pid=69448)[0m           'dataloader_num_workers': 8,
+[36m(TaskRunner pid=69448)[0m           'filter_overlong_prompts': True,
+[36m(TaskRunner pid=69448)[0m           'filter_overlong_prompts_workers': 1,
+[36m(TaskRunner pid=69448)[0m           'image_key': 'images',
+[36m(TaskRunner pid=69448)[0m           'max_prompt_length': 256,
+[36m(TaskRunner pid=69448)[0m           'max_response_length': 512,
+[36m(TaskRunner pid=69448)[0m           'prompt_key': 'prompt',
+[36m(TaskRunner pid=69448)[0m           'return_full_prompt': False,
+[36m(TaskRunner pid=69448)[0m           'return_multi_modal_inputs': True,
+[36m(TaskRunner pid=69448)[0m           'return_raw_chat': False,
+[36m(TaskRunner pid=69448)[0m           'return_raw_input_ids': False,
+[36m(TaskRunner pid=69448)[0m           'reward_fn_key': 'data_source',
+[36m(TaskRunner pid=69448)[0m           'sampler': {'class_name': None, 'class_path': None},
+[36m(TaskRunner pid=69448)[0m           'shuffle': False,
+[36m(TaskRunner pid=69448)[0m           'tokenizer': None,
+[36m(TaskRunner pid=69448)[0m           'train_batch_size': 8,
+[36m(TaskRunner pid=69448)[0m           'train_files': '/ocean/projects/cis260267p/hchen58/verl_project/data/gsm8k/train.parquet',
+[36m(TaskRunner pid=69448)[0m           'truncation': 'error',
+[36m(TaskRunner pid=69448)[0m           'trust_remote_code': False,
+[36m(TaskRunner pid=69448)[0m           'use_shm': False,
+[36m(TaskRunner pid=69448)[0m           'val_batch_size': None,
+[36m(TaskRunner pid=69448)[0m           'val_files': '/ocean/projects/cis260267p/hchen58/verl_project/data/gsm8k/test.parquet',
+[36m(TaskRunner pid=69448)[0m           'validation_shuffle': False,
+[36m(TaskRunner pid=69448)[0m           'video_key': 'videos'},
+[36m(TaskRunner pid=69448)[0m  'ray_init': {'num_cpus': None, 'timeline_json_file': None},
+[36m(TaskRunner pid=69448)[0m  'reward_model': {'enable': False,
+[36m(TaskRunner pid=69448)[0m                   'forward_max_token_len_per_gpu': 32768,
+[36m(TaskRunner pid=69448)[0m                   'launch_reward_fn_async': False,
+[36m(TaskRunner pid=69448)[0m                   'max_length': None,
+[36m(TaskRunner pid=69448)[0m                   'micro_batch_size': None,
+[36m(TaskRunner pid=69448)[0m                   'micro_batch_size_per_gpu': None,
+[36m(TaskRunner pid=69448)[0m                   'model': {'external_lib': None,
+[36m(TaskRunner pid=69448)[0m                             'fsdp_config': {'forward_prefetch': False,
+[36m(TaskRunner pid=69448)[0m                                             'fsdp_size': -1,
+[36m(TaskRunner pid=69448)[0m                                             'param_offload': False,
+[36m(TaskRunner pid=69448)[0m                                             'reshard_after_forward': True,
+[36m(TaskRunner pid=69448)[0m                                             'wrap_policy': {'min_num_params': 0}},
+[36m(TaskRunner pid=69448)[0m                             'input_tokenizer': 'Qwen/Qwen2.5-0.5B-Instruct',
+[36m(TaskRunner pid=69448)[0m                             'path': '~/models/FsfairX-LLaMA3-RM-v0.1',
+[36m(TaskRunner pid=69448)[0m                             'trust_remote_code': False,
+[36m(TaskRunner pid=69448)[0m                             'use_fused_kernels': False,
+[36m(TaskRunner pid=69448)[0m                             'use_remove_padding': False,
+[36m(TaskRunner pid=69448)[0m                             'use_shm': False},
+[36m(TaskRunner pid=69448)[0m                   'profiler': {'_target_': 'verl.utils.profiler.ProfilerConfig',
+[36m(TaskRunner pid=69448)[0m                                'all_ranks': False,
+[36m(TaskRunner pid=69448)[0m                                'discrete': False,
+[36m(TaskRunner pid=69448)[0m                                'ranks': []},
+[36m(TaskRunner pid=69448)[0m                   'reward_manager': 'naive',
+[36m(TaskRunner pid=69448)[0m                   'sandbox_fusion': {'max_concurrent': 64,
+[36m(TaskRunner pid=69448)[0m                                      'memory_limit_mb': 1024,
+[36m(TaskRunner pid=69448)[0m                                      'url': None},
+[36m(TaskRunner pid=69448)[0m                   'strategy': 'fsdp',
+[36m(TaskRunner pid=69448)[0m                   'ulysses_sequence_parallel_size': 1,[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:   0%|          | 0/7473 [00:00<?, ? examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  13%|█▎        | 1000/7473 [00:00<00:02, 2691.33 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  27%|██▋       | 2000/7473 [00:00<00:01, 2863.23 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  40%|████      | 3000/7473 [00:01<00:01, 2978.10 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  54%|█████▎    | 4000/7473 [00:01<00:01, 2970.71 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  67%|██████▋   | 5000/7473 [00:01<00:00, 2969.12 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  80%|████████  | 6000/7473 [00:02<00:00, 3009.52 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  94%|█████████▎| 7000/7473 [00:02<00:00, 3018.78 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens: 100%|██████████| 7473/7473 [00:02<00:00, 3027.80 examples/s]Filtering prompts longer than 256 tokens: 100%|██████████| 7473/7473 [00:02<00:00, 2977.69 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:   0%|          | 0/1319 [00:00<?, ? examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens:  76%|███████▌  | 1000/1319 [00:00<00:00, 3121.88 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens: 100%|██████████| 1319/1319 [00:00<00:00, 3085.63 examples/s]
+[36m(TaskRunner pid=69448)[0m Filtering prompts longer than 256 tokens: 100%|██████████| 1319/1319 [00:00<00:00, 3072.85 examples/s]
+[36m(TaskRunner pid=69448)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/utils/data/dataloader.py:624: UserWarning: This DataLoader will create 8 worker processes in total. Our suggested max number of worker in current system is 5, which is smaller than what this DataLoader is going to create. Please be aware that excessive worker creation might get DataLoader running slow or even freeze, lower the worker number to avoid potential slowness/freeze if necessary.
+[36m(TaskRunner pid=69448)[0m   warnings.warn(
+[36m(TaskRunner pid=69448)[0m DeprecationWarning: `ray.state.available_resources_per_node` is a private attribute and access will be removed in a future Ray version.
+[36m(TaskRunner pid=69448)[0m WARNING:2026-11-04 21:35:24,897:Waiting for register center actor 2Ippjg_register_center to be ready. Elapsed time: 0 seconds out of 300 seconds.
+[36m(WorkerDict pid=70836)[0m Sliding Window Attention is enabled but not implemented for `sdpa`; unexpected results may be encountered.
+[36m(WorkerDict pid=70836)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/distributed/fsdp/_init_utils.py:444: UserWarning: FSDP is switching to use `NO_SHARD` instead of ShardingStrategy.FULL_SHARD since the world size is 1.
+[36m(WorkerDict pid=70836)[0m   warnings.warn(
+
+[36m(TaskRunner pid=69448)[0m                   'use_dynamic_bsz': False},
+[36m(TaskRunner pid=69448)[0m  'trainer': {'balance_batch': True,
+[36m(TaskRunner pid=69448)[0m              'controller_nsight_options': {'cuda-graph-trace': 'graph',
+[36m(TaskRunner pid=69448)[0m                                            'cuda-memory-usage': 'true',
+[36m(TaskRunner pid=69448)[0m                                            'trace': 'cuda,nvtx,cublas,ucx'},
+[36m(TaskRunner pid=69448)[0m              'critic_warmup': 0,
+[36m(TaskRunner pid=69448)[0m              'default_hdfs_dir': None,
+[36m(TaskRunner pid=69448)[0m              'default_local_dir': '/ocean/projects/cis260267p/hchen58/verl_project/checkpoints/perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138',
+[36m(TaskRunner pid=69448)[0m              'del_local_ckpt_after_load': False,
+[36m(TaskRunner pid=69448)[0m              'device': 'cuda',
+[36m(TaskRunner pid=69448)[0m              'esi_redundant_time': 0,
+[36m(TaskRunner pid=69448)[0m              'experiment_name': 'perf-v100-Qwen2.5-0.5B-Instruct-midterm-qwen25-budget-mid-50240138',
+[36m(TaskRunner pid=69448)[0m              'log_val_generations': 0,
+[36m(TaskRunner pid=69448)[0m              'logger': ['console'],
+[36m(TaskRunner pid=69448)[0m              'max_actor_ckpt_to_keep': None,
+[36m(TaskRunner pid=69448)[0m              'max_critic_ckpt_to_keep': None,
+[36m(TaskRunner pid=69448)[0m              'n_gpus_per_node': 1,
+[36m(TaskRunner pid=69448)[0m              'nnodes': 1,
+[36m(TaskRunner pid=69448)[0m              'npu_profile': {'options': {'analysis': True,
+[36m(TaskRunner pid=69448)[0m                                          'level': 'level1',
+[36m(TaskRunner pid=69448)[0m                                          'record_shapes': False,
+[36m(TaskRunner pid=69448)[0m                                          'save_path': './profiler_data',
+[36m(TaskRunner pid=69448)[0m                                          'with_cpu': True,
+[36m(TaskRunner pid=69448)[0m                                          'with_memory': False,
+[36m(TaskRunner pid=69448)[0m                                          'with_module': False,
+[36m(TaskRunner pid=69448)[0m                                          'with_npu': True,
+[36m(TaskRunner pid=69448)[0m                                          'with_stack': False}},
+[36m(TaskRunner pid=69448)[0m              'profile_steps': None,
+[36m(TaskRunner pid=69448)[0m              'project_name': 'adaptive-rollout-baselines',
+[36m(TaskRunner pid=69448)[0m              'ray_wait_register_center_timeout': 300,
+[36m(TaskRunner pid=69448)[0m              'resume_from_path': None,
+[36m(TaskRunner pid=69448)[0m              'resume_mode': 'disable',
+[36m(TaskRunner pid=69448)[0m              'rollout_data_dir': None,
+[36m(TaskRunner pid=69448)[0m              'save_freq': -1,
+[36m(TaskRunner pid=69448)[0m              'test_freq': -1,
+[36m(TaskRunner pid=69448)[0m              'total_epochs': 30,
+[36m(TaskRunner pid=69448)[0m              'total_training_steps': 25,
+[36m(TaskRunner pid=69448)[0m              'use_legacy_worker_impl': 'auto',
+[36m(TaskRunner pid=69448)[0m              'val_before_train': False,
+[36m(TaskRunner pid=69448)[0m              'val_only': False,
+[36m(TaskRunner pid=69448)[0m              'validation_data_dir': None,
+[36m(TaskRunner pid=69448)[0m              'worker_nsight_options': {'capture-range': 'cudaProfilerApi',
+[36m(TaskRunner pid=69448)[0m                                        'capture-range-end': None,
+[36m(TaskRunner pid=69448)[0m                                        'cuda-graph-trace': 'graph',
+[36m(TaskRunner pid=69448)[0m                                        'cuda-memory-usage': 'true',
+[36m(TaskRunner pid=69448)[0m                                        'kill': 'none',
+[36m(TaskRunner pid=69448)[0m                                        'trace': 'cuda,nvtx,cublas,ucx'}}}
+[36m(TaskRunner pid=69448)[0m Using dataset class: RLHFDataset
+[36m(TaskRunner pid=69448)[0m dataset len: 7473
+[36m(TaskRunner pid=69448)[0m filter dataset len: 7473
+[36m(TaskRunner pid=69448)[0m Using dataset class: RLHFDataset
+[36m(TaskRunner pid=69448)[0m dataset len: 1319
+[36m(TaskRunner pid=69448)[0m filter dataset len: 1319
+[36m(TaskRunner pid=69448)[0m [validate_config] All configuration checks passed successfully!
+[36m(TaskRunner pid=69448)[0m Size of train dataloader: 934, Size of val dataloader: 1
+[36m(TaskRunner pid=69448)[0m Total training steps: 25
+[36m(TaskRunner pid=69448)[0m colocated worker base class <class 'verl.single_controller.base.worker.Worker'>
+[36m(WorkerDict pid=70836)[0m Model config after override: Qwen2Config {
+[36m(WorkerDict pid=70836)[0m   "architectures": [
+[36m(WorkerDict pid=70836)[0m     "Qwen2ForCausalLM"
+[36m(WorkerDict pid=70836)[0m   ],
+[36m(WorkerDict pid=70836)[0m   "attention_dropout": 0.0,
+[36m(WorkerDict pid=70836)[0m   "eos_token_id": 151645,
+[36m(WorkerDict pid=70836)[0m   "hidden_act": "silu",
+[36m(WorkerDict pid=70836)[0m   "hidden_size": 896,
+[36m(WorkerDict pid=70836)[0m   "initializer_range": 0.02,
+[36m(WorkerDict pid=70836)[0m   "intermediate_size": 4864,
+[36m(WorkerDict pid=70836)[0m   "max_position_embeddings": 32768,
+[36m(WorkerDict pid=70836)[0m   "max_window_layers": 21,
+[36m(WorkerDict pid=70836)[0m   "model_type": "qwen2",
+[36m(WorkerDict pid=70836)[0m   "num_attention_heads": 14,
+[36m(WorkerDict pid=70836)[0m   "num_hidden_layers": 24,
+[36m(WorkerDict pid=70836)[0m   "num_key_value_heads": 2,
+[36m(WorkerDict pid=70836)[0m   "pad_token_id": 151643,
+[36m(WorkerDict pid=70836)[0m   "rms_norm_eps": 1e-06,
+[36m(WorkerDict pid=70836)[0m   "rope_scaling": null,
+[36m(WorkerDict pid=70836)[0m   "rope_theta": 1000000.0,
+[36m(WorkerDict pid=70836)[0m   "sliding_window": 32768,
+[36m(WorkerDict pid=70836)[0m   "tie_word_embeddings": true,
+[36m(WorkerDict pid=70836)[0m   "torch_dtype": "bfloat16",
+[36m(WorkerDict pid=70836)[0m   "transformers_version": "4.51.3",
+[36m(WorkerDict pid=70836)[0m   "use_cache": true,
+[36m(WorkerDict pid=70836)[0m   "use_sliding_window": false,
+[36m(WorkerDict pid=70836)[0m   "vocab_size": 151936
+[36m(WorkerDict pid=70836)[0m }
+[36m(WorkerDict pid=70836)[0m 
+[36m(WorkerDict pid=70836)[0m Skipping monkey patch for Qwen2ForCausalLM as use_fused_kernels is False or fused_kernels_backend is torch
+[36m(WorkerDict pid=70836)[0m Qwen2ForCausalLM contains 494.03M parameters
+[36m(WorkerDict pid=70836)[0m wrap_policy: functools.partial(<function _or_policy at 0x1451e95e51c0>, policies=[functools.partial(<function transformer_auto_wrap_policy at 0x1451e95e5080>, transformer_layer_cls={<class 'transformers.models.qwen2.modeling_qwen2.Qwen2DecoderLayer'>})])
+[36m(WorkerDict pid=70836)[0m NCCL version 2.21.5+cuda12.4
+[36m(WorkerDict pid=70836)[0m Actor use_remove_padding=False
+[36m(WorkerDict pid=70836)[0m Actor use_fused_kernels=False
+[36m(WorkerDict pid=70836)[0m Model config after override: Qwen2Config {
+[36m(WorkerDict pid=70836)[0m   "architectures": [
+[36m(WorkerDict pid=70836)[0m     "Qwen2ForCausalLM"
+[36m(WorkerDict pid=70836)[0m   ],
+[36m(WorkerDict pid=70836)[0m   "attention_dropout": 0.0,
+[36m(WorkerDict pid=70836)[0m   "eos_token_id": 151645,
+[36m(WorkerDict pid=70836)[0m   "hidden_act": "silu",
+[36m(WorkerDict pid=70836)[0m   "hidden_size": 896,
+[36m(WorkerDict pid=70836)[0m   "initializer_range": 0.02,
+[36m(WorkerDict pid=70836)[0m   "intermediate_size": 4864,
+[36m(WorkerDict pid=70836)[0m   "max_position_embeddings": 32768,
+[36m(WorkerDict pid=70836)[0m   "max_window_layers": 21,
+[36m(WorkerDict pid=70836)[0m   "model_type": "qwen2",
+[36m(WorkerDict pid=70836)[0m   "num_attention_heads": 14,
+[36m(WorkerDict pid=70836)[0m   "num_hidden_layers": 24,
+[36m(WorkerDict pid=70836)[0m   "num_key_value_heads": 2,
+[36m(WorkerDict pid=70836)[0m   "pad_token_id": 151643,
+[36m(WorkerDict pid=70836)[0m   "rms_norm_eps": 1e-06,
+[36m(WorkerDict pid=70836)[0m   "rope_scaling": null,
+[36m(WorkerDict pid=70836)[0m   "rope_theta": 1000000.0,[36m(WorkerDict pid=70836)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/distributed/fsdp/_init_utils.py:444: UserWarning: FSDP is switching to use `NO_SHARD` instead of ShardingStrategy.FULL_SHARD since the world size is 1.
+[36m(WorkerDict pid=70836)[0m   warnings.warn(
+[36m(TaskRunner pid=69448)[0m Training Progress:   0%|          | 0/25 [00:00<?, ?it/s]
+[36m(WorkerDict pid=70836)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/distributed/fsdp/fully_sharded_data_parallel.py:690: FutureWarning: FSDP.state_dict_type() and FSDP.set_state_dict_type() are being deprecated. Please use APIs, get_state_dict() and set_state_dict(), which can support different parallelisms, FSDP1, FSDP2, DDP. API doc: https://pytorch.org/docs/stable/distributed.checkpoint.html#torch.distributed.checkpoint.state_dict.get_state_dict .Tutorial: https://pytorch.org/tutorials/recipes/distributed_checkpoint_recipe.html .
+[36m(WorkerDict pid=70836)[0m   warnings.warn(
+[36m(WorkerDict pid=70836)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/distributed/fsdp/_state_dict_utils.py:773: UserWarning: When using ``NO_SHARD`` for ``ShardingStrategy``, full_state_dict willbe returned.
+[36m(WorkerDict pid=70836)[0m   warnings.warn(
+[36m(WorkerDict pid=70836)[0m /ocean/projects/cis260267p/hchen58/verl_project/env/verl-v0.5-v100/lib/python3.12/site-packages/torch/distributed/fsdp/_state_dict_utils.py:711: UserWarning: When using ``NO_SHARD`` for ``ShardingStrategy``, full_state_dict willbe returned.
+[36m(WorkerDict pid=70836)[0m   warnings.warn(
+[36m(TaskRunner pid=69448)[0m Training Progress:   4%|▍         | 1/25 [00:14<05:56, 14.84s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:   8%|▊         | 2/25 [00:27<05:15, 13.71s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  12%|█▏        | 3/25 [00:40<04:53, 13.34s/it]
+
+[36m(WorkerDict pid=70836)[0m   "sliding_window": 32768,
+[36m(WorkerDict pid=70836)[0m   "tie_word_embeddings": true,
+[36m(WorkerDict pid=70836)[0m   "torch_dtype": "bfloat16",
+[36m(WorkerDict pid=70836)[0m   "transformers_version": "4.51.3",
+[36m(WorkerDict pid=70836)[0m   "use_cache": true,
+[36m(WorkerDict pid=70836)[0m   "use_sliding_window": false,
+[36m(WorkerDict pid=70836)[0m   "vocab_size": 151936
+[36m(WorkerDict pid=70836)[0m }
+[36m(WorkerDict pid=70836)[0m 
+[36m(WorkerDict pid=70836)[0m Skipping monkey patch for Qwen2ForCausalLM as use_fused_kernels is False or fused_kernels_backend is torch
+[36m(WorkerDict pid=70836)[0m Qwen2ForCausalLM contains 494.03M parameters
+[36m(WorkerDict pid=70836)[0m wrap_policy: functools.partial(<function _or_policy at 0x1451e95e51c0>, policies=[functools.partial(<function transformer_auto_wrap_policy at 0x1451e95e5080>, transformer_layer_cls={<class 'transformers.models.qwen2.modeling_qwen2.Qwen2DecoderLayer'>})])
+[36m(WorkerDict pid=70836)[0m Total steps: 25, num_warmup_steps: 0
+[36m(WorkerDict pid=70836)[0m Actor use_remove_padding=False
+[36m(WorkerDict pid=70836)[0m Actor use_fused_kernels=False
+[36m(WorkerDict pid=70836)[0m WARNING 11-04 21:35:40 [config.py:2972] Casting torch.bfloat16 to torch.float16.
+[36m(WorkerDict pid=70836)[0m WARNING 11-04 21:35:49 [cuda.py:93] To see benefits of async output processing, enable CUDA graph. Since, enforce-eager is enabled, async output processor cannot be used
+[36m(WorkerDict pid=70836)[0m kwargs: {'n': 1, 'logprobs': 0, 'max_tokens': 512, 'detokenize': False, 'temperature': 1.0, 'top_k': -1, 'top_p': 1.0, 'ignore_eos': False}
+[36m(TaskRunner pid=69448)[0m step:1 - global_seqlen/min:11484 - global_seqlen/max:11484 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:11484 - global_seqlen/balanced_max:11484 - global_seqlen/mean:11484.0 - actor/entropy:0.49809929728507996 - actor/kl_loss:8.559381711847891e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.046875 - perf/cpu_memory_used_gb:95.52652740478516 - actor/lr:0.0 - training/global_step:1 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:260.0 - response_length/max:512.0 - response_length/min:47.0 - response_length/clip_ratio:0.03125 - prompt_length/mean:98.875 - prompt_length/max:150.0 - prompt_length/min:70.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:1.5916302800178528e-05 - timing_s/generate_sequences:6.271346569061279 - timing_s/reshard:0.17872607707977295 - timing_s/gen:6.944928846322 - timing_s/reward:0.009736580774188042 - timing_s/old_log_prob:1.0395980766043067 - timing_s/ref:3.275368350557983 - timing_s/adv:0.0018843086436390877 - timing_s/update_actor:3.4376231841742992 - timing_s/step:14.711741857230663 - timing_s/stop_profile:1.817941665649414e-06 - timing_per_token_ms/update_actor:0.29934022850699227 - timing_per_token_ms/adv:0.0001640812124380954 - timing_per_token_ms/gen:0.8347270247983173 - timing_per_token_ms/ref:0.2852114551165084 - perf/total_num_tokens:11484 - perf/time_per_step:14.711741857230663 - perf/throughput:780.6009724372466
+[36m(TaskRunner pid=69448)[0m step:2 - global_seqlen/min:14028 - global_seqlen/max:14028 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:14028 - global_seqlen/balanced_max:14028 - global_seqlen/mean:14028.0 - actor/entropy:0.5858845710754395 - actor/kl_loss:1.023035048319798e-05 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:95.07766342163086 - actor/lr:0.0 - training/global_step:2 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:324.25 - response_length/max:512.0 - response_length/min:15.0 - response_length/clip_ratio:0.28125 - prompt_length/mean:114.125 - prompt_length/max:154.0 - prompt_length/min:74.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:7.438473403453827e-06 - timing_s/generate_sequences:6.318757057189941 - timing_s/reshard:0.27278828620910645 - timing_s/gen:7.071995549835265 - timing_s/reward:0.008173467591404915 - timing_s/old_log_prob:0.9860028456896544 - timing_s/ref:1.4775620866566896 - timing_s/adv:0.0015884637832641602 - timing_s/update_actor:3.3589317072182894 - timing_s/step:12.905835816636682 - timing_s/stop_profile:1.650303602218628e-06 - timing_per_token_ms/update_actor:0.23944480376520455 - timing_per_token_ms/adv:0.00011323522834788709 - timing_per_token_ms/gen:0.6815724315569839 - timing_per_token_ms/ref:0.10532949006677286 - perf/total_num_tokens:14028 - perf/time_per_step:12.905835816636682 - perf/throughput:1086.950136303203
+[36m(TaskRunner pid=69448)[0m step:3 - global_seqlen/min:15084 - global_seqlen/max:15084 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:15084 - global_seqlen/balanced_max:15084 - global_seqlen/mean:15084.0 - actor/entropy:0.6640799045562744 - actor/kl_loss:1.0017206875545526e-05 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:94.87789154052734 - actor/lr:0.0 - training/global_step:3 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:364.375 - response_length/max:512.0 - response_length/min:168.0 - response_length/clip_ratio:0.1875 - prompt_length/mean:107.0 - prompt_length/max:124.0 - prompt_length/min:95.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:1.996755599975586e-06 - timing_s/generate_sequences:6.30635929107666 - timing_s/reshard:0.2756291627883911 - timing_s/gen:7.048700138926506 - timing_s/reward:0.008088220842182636 - timing_s/old_log_prob:0.9966855021193624 - timing_s/ref:1.4784394493326545 - timing_s/adv:0.001446729525923729 - timing_s/update_actor:3.3725019050762057 - timing_s/step:12.90753699094057 - timing_s/stop_profile:1.539476215839386e-06 - timing_per_token_ms/update_actor:0.2235814044733629 - timing_per_token_ms/adv:9.591153049083327e-05 - timing_per_token_ms/gen:0.6045197374722561 - timing_per_token_ms/ref:0.09801375293905161 - perf/total_num_tokens:15084 - perf/time_per_step:12.90753699094057 - perf/throughput:1168.6195445798085
+[36m(TaskRunner pid=69448)[0m step:4 - global_seqlen/min:13913 - global_seqlen/max:13913 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13913 - global_seqlen/balanced_max:13913 - global_seqlen/mean:13913.0 - actor/entropy:0.4774990677833557 - actor/kl_loss:8.85494813473997e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:94.61317825317383 - actor/lr:0.0 - training/global_step:4 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:322.78125 - response_length/max:512.0 - response_length/min:173.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:112.0 - prompt_length/max:138.0 - prompt_length/min:97.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.0703300833702087e-06 - timing_s/generate_sequences:6.271366119384766 - timing_s/reshard:0.28123581409454346 - timing_s/gen:7.036544560454786 - timing_s/reward:0.007761077024042606 - timing_s/old_log_prob:1.0009754402562976 - timing_s/ref:1.4985799491405487 - timing_s/adv:0.001407901756465435 - timing_s/update_actor:3.511056617833674 - timing_s/step:13.057916697114706 - timing_s/stop_profile:1.280568540096283e-06 - timing_per_token_ms/update_actor:0.2523579830254923 - timing_per_token_ms/adv:0.00010119325497487495 - timing_per_token_ms/gen:0.6812416071695988 - timing_per_token_ms/ref:0.10771077044063457 - perf/total_num_tokens:13913 - perf/time_per_step:13.057916697114706 - perf/throughput:1065.4838993630763[36m(TaskRunner pid=69448)[0m Training Progress:  16%|█▌        | 4/25 [00:53<04:37, 13.23s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  20%|██        | 5/25 [01:06<04:21, 13.06s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  24%|██▍       | 6/25 [01:19<04:07, 13.02s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  28%|██▊       | 7/25 [01:32<03:53, 12.99s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  32%|███▏      | 8/25 [01:45<03:41, 13.05s/it]
+
+[36m(TaskRunner pid=69448)[0m step:5 - global_seqlen/min:12413 - global_seqlen/max:12413 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:12413 - global_seqlen/balanced_max:12413 - global_seqlen/mean:12413.0 - actor/entropy:0.4416504204273224 - actor/kl_loss:7.491814571380928e-06 - actor/kl_coef:0.001 - actor/pg_loss:-0.007509229704737663 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.8376217484474182 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:95.24285888671875 - actor/lr:0.0 - training/global_step:5 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.011738665401935577 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:0.011738665401935577 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:275.53125 - response_length/max:512.0 - response_length/min:160.0 - response_length/clip_ratio:0.03125 - prompt_length/mean:112.375 - prompt_length/max:159.0 - prompt_length/min:87.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.1941959857940674e-06 - timing_s/generate_sequences:6.111548900604248 - timing_s/reshard:0.2735103368759155 - timing_s/gen:6.862154415808618 - timing_s/reward:0.007652451284229755 - timing_s/old_log_prob:0.9877015380188823 - timing_s/ref:1.5013928590342402 - timing_s/adv:0.001580430194735527 - timing_s/update_actor:3.4006602484732866 - timing_s/step:12.76265515666455 - timing_s/stop_profile:1.4575198292732239e-06 - timing_per_token_ms/update_actor:0.2739595785445329 - timing_per_token_ms/adv:0.00012732056672323588 - timing_per_token_ms/gen:0.7782867659984822 - timing_per_token_ms/ref:0.12095326343625556 - perf/total_num_tokens:12413 - perf/time_per_step:12.76265515666455 - perf/throughput:972.6032590889238
+[36m(TaskRunner pid=69448)[0m step:6 - global_seqlen/min:13426 - global_seqlen/max:13426 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13426 - global_seqlen/balanced_max:13426 - global_seqlen/mean:13426.0 - actor/entropy:0.3238881230354309 - actor/kl_loss:7.750577154297389e-06 - actor/kl_coef:0.001 - actor/pg_loss:-0.0021341461688280106 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.8343161344528198 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:97.76270294189453 - actor/lr:0.0 - training/global_step:6 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.005203161854296923 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.005203161854296923 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:315.3125 - response_length/max:498.0 - response_length/min:96.0 - response_length/clip_ratio:0.0 - prompt_length/mean:104.25 - prompt_length/max:127.0 - prompt_length/min:87.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.5490298867225647e-06 - timing_s/generate_sequences:6.188235282897949 - timing_s/reshard:0.2782001793384552 - timing_s/gen:6.9785978477448225 - timing_s/reward:0.007357836700975895 - timing_s/old_log_prob:1.001837594434619 - timing_s/ref:1.4991432949900627 - timing_s/adv:0.0016316035762429237 - timing_s/update_actor:3.430016355589032 - timing_s/step:12.920158098451793 - timing_s/stop_profile:1.3979151844978333e-06 - timing_per_token_ms/update_actor:0.2554756707574134 - timing_per_token_ms/adv:0.00012152566484752896 - timing_per_token_ms/gen:0.6916350691521133 - timing_per_token_ms/ref:0.11165971212498604 - perf/total_num_tokens:13426 - perf/time_per_step:12.920158098451793 - perf/throughput:1039.1513708805794
+[36m(TaskRunner pid=69448)[0m step:7 - global_seqlen/min:12393 - global_seqlen/max:12393 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:12393 - global_seqlen/balanced_max:12393 - global_seqlen/mean:12393.0 - actor/entropy:0.49730026721954346 - actor/kl_loss:7.952095884888877e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:97.30621337890625 - actor/lr:0.0 - training/global_step:7 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:286.53125 - response_length/max:512.0 - response_length/min:78.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:100.75 - prompt_length/max:118.0 - prompt_length/min:79.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.045184373855591e-06 - timing_s/generate_sequences:6.226982116699219 - timing_s/reshard:0.30398857593536377 - timing_s/gen:7.032240884378552 - timing_s/reward:0.007506146095693111 - timing_s/old_log_prob:0.992092034779489 - timing_s/ref:1.5192071422934532 - timing_s/adv:0.0016371821984648705 - timing_s/update_actor:3.393710844218731 - timing_s/step:12.948011047206819 - timing_s/stop_profile:1.2880191206932068e-06 - timing_per_token_ms/update_actor:0.2738409460355629 - timing_per_token_ms/adv:0.0001321053980847955 - timing_per_token_ms/gen:0.7669583252675921 - timing_per_token_ms/ref:0.1225859067452153 - perf/total_num_tokens:12393 - perf/time_per_step:12.948011047206819 - perf/throughput:957.135420630758
+[36m(TaskRunner pid=69448)[0m step:8 - global_seqlen/min:14299 - global_seqlen/max:14299 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:14299 - global_seqlen/balanced_max:14299 - global_seqlen/mean:14299.0 - actor/entropy:0.46131718158721924 - actor/kl_loss:8.001171408977825e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.017100938595831394 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.8391057848930359 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:98.06378173828125 - actor/lr:0.0 - training/global_step:8 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.01031556911766529 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.01031556911766529 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:331.71875 - response_length/max:512.0 - response_length/min:162.0 - response_length/clip_ratio:0.09375 - prompt_length/mean:115.125 - prompt_length/max:144.0 - prompt_length/min:84.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:3.4924596548080444e-06 - timing_s/generate_sequences:6.335450649261475 - timing_s/reshard:0.4271247088909149 - timing_s/gen:7.271715795621276 - timing_s/reward:0.008117572404444218 - timing_s/old_log_prob:0.9941403949633241 - timing_s/ref:1.4820352625101805 - timing_s/adv:0.001459178514778614 - timing_s/update_actor:3.399367291480303 - timing_s/step:13.158440727740526 - timing_s/stop_profile:1.4333054423332214e-06 - timing_per_token_ms/update_actor:0.23773461720961625 - timing_per_token_ms/adv:0.00010204759177415302 - timing_per_token_ms/gen:0.6850415257297481 - timing_per_token_ms/ref:0.10364607752361567 - perf/total_num_tokens:14299 - perf/time_per_step:13.158440727740526 - perf/throughput:1086.6789079237144
+[36m(TaskRunner pid=69448)[0m step:9 - global_seqlen/min:13990 - global_seqlen/max:13990 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13990 - global_seqlen/balanced_max:13990 - global_seqlen/mean:13990.0 - actor/entropy:0.5265381336212158 - actor/kl_loss:9.56223553316704e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.29296875 - perf/cpu_memory_used_gb:96.81149673461914 - actor/lr:0.0 - training/global_step:9 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:336.9375 - response_length/max:512.0 - response_length/min:57.0 - response_length/clip_ratio:0.1875 - prompt_length/mean:100.25 - prompt_length/max:125.0 - prompt_length/min:79.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.3208558559417725e-06 - timing_s/generate_sequences:6.380160808563232 - timing_s/reshard:0.32204002141952515 - timing_s/gen:7.198627831414342 - timing_s/reward:0.007693624123930931 - timing_s/old_log_prob:0.9961894601583481 - timing_s/ref:1.614394006319344 - timing_s/adv:0.0015285443514585495 - timing_s/update_actor:3.4306192938238382 - timing_s/step:13.250610223039985 - timing_s/stop_profile:1.2582167983055115e-06 - timing_per_token_ms/update_actor:0.24521939198168966 - timing_per_token_ms/adv:0.00010925978209139024 - timing_per_token_ms/gen:0.6676523679664572 - timing_per_token_ms/ref:0.11539628351103245 - perf/total_num_tokens:13990 - perf/time_per_step:13.250610223039985 - perf/throughput:1055.8004321698616[36m(TaskRunner pid=69448)[0m Training Progress:  36%|███▌      | 9/25 [01:58<03:29, 13.11s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  40%|████      | 10/25 [02:11<03:16, 13.09s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  44%|████▍     | 11/25 [02:24<03:02, 13.06s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  48%|████▊     | 12/25 [02:37<02:49, 13.07s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  52%|█████▏    | 13/25 [02:51<02:37, 13.11s/it]
+
+[36m(TaskRunner pid=69448)[0m step:10 - global_seqlen/min:12610 - global_seqlen/max:12610 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:12610 - global_seqlen/balanced_max:12610 - global_seqlen/mean:12610.0 - actor/entropy:0.4620509445667267 - actor/kl_loss:7.413284933477371e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.67071151733398 - actor/lr:0.0 - training/global_step:10 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:294.9375 - response_length/max:512.0 - response_length/min:98.0 - response_length/clip_ratio:0.03125 - prompt_length/mean:99.125 - prompt_length/max:129.0 - prompt_length/min:73.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.2491440176963806e-06 - timing_s/generate_sequences:6.267867088317871 - timing_s/reshard:0.3668118715286255 - timing_s/gen:7.130598906427622 - timing_s/reward:0.007210065610706806 - timing_s/old_log_prob:0.9961899388581514 - timing_s/ref:1.5022025862708688 - timing_s/adv:0.0014375122264027596 - timing_s/update_actor:3.4022251591086388 - timing_s/step:13.041403295472264 - timing_s/stop_profile:1.3206154108047485e-06 - timing_per_token_ms/update_actor:0.26980373981829014 - timing_per_token_ms/adv:0.00011399779749427118 - timing_per_token_ms/gen:0.755520121469339 - timing_per_token_ms/ref:0.11912788154408159 - perf/total_num_tokens:12610 - perf/time_per_step:13.041403295472264 - perf/throughput:966.9204850353766
+[36m(TaskRunner pid=69448)[0m step:11 - global_seqlen/min:13806 - global_seqlen/max:13806 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13806 - global_seqlen/balanced_max:13806 - global_seqlen/mean:13806.0 - actor/entropy:0.4484151005744934 - actor/kl_loss:9.489509949389685e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:97.28253173828125 - actor/lr:0.0 - training/global_step:11 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:327.5625 - response_length/max:512.0 - response_length/min:140.0 - response_length/clip_ratio:0.125 - prompt_length/mean:103.875 - prompt_length/max:143.0 - prompt_length/min:85.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.191402018070221e-06 - timing_s/generate_sequences:6.310879707336426 - timing_s/reshard:0.2938600480556488 - timing_s/gen:7.081648075953126 - timing_s/reward:0.00804120022803545 - timing_s/old_log_prob:0.9993129400536418 - timing_s/ref:1.4935751557350159 - timing_s/adv:0.0014367857947945595 - timing_s/update_actor:3.4018431585282087 - timing_s/step:12.987420325167477 - timing_s/stop_profile:1.6624107956886292e-06 - timing_per_token_ms/update_actor:0.2464032419620606 - timing_per_token_ms/adv:0.0001040696649858438 - timing_per_token_ms/gen:0.6756008467804928 - timing_per_token_ms/ref:0.10818304764124409 - perf/total_num_tokens:13806 - perf/time_per_step:12.987420325167477 - perf/throughput:1063.0286580658556
+[36m(TaskRunner pid=69448)[0m step:12 - global_seqlen/min:14134 - global_seqlen/max:14134 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:14134 - global_seqlen/balanced_max:14134 - global_seqlen/mean:14134.0 - actor/entropy:0.43483734130859375 - actor/kl_loss:7.6013937331254056e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:97.45915222167969 - actor/lr:0.0 - training/global_step:12 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:344.5625 - response_length/max:512.0 - response_length/min:76.0 - response_length/clip_ratio:0.09375 - prompt_length/mean:97.125 - prompt_length/max:120.0 - prompt_length/min:74.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.440996468067169e-06 - timing_s/generate_sequences:6.384888648986816 - timing_s/reshard:0.2744060158729553 - timing_s/gen:7.162810397334397 - timing_s/reward:0.007911249063909054 - timing_s/old_log_prob:0.9956755777820945 - timing_s/ref:1.5049289809539914 - timing_s/adv:0.0014020642265677452 - timing_s/update_actor:3.4069078788161278 - timing_s/step:13.081186160445213 - timing_s/stop_profile:1.3122335076332092e-06 - timing_per_token_ms/update_actor:0.2410434327731801 - timing_per_token_ms/adv:9.919797839024658e-05 - timing_per_token_ms/gen:0.6496290946249226 - timing_per_token_ms/ref:0.10647580168062766 - perf/total_num_tokens:14134 - perf/time_per_step:13.081186160445213 - perf/throughput:1080.4830560961113
+[36m(TaskRunner pid=69448)[0m step:13 - global_seqlen/min:15018 - global_seqlen/max:15018 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:15018 - global_seqlen/balanced_max:15018 - global_seqlen/mean:15018.0 - actor/entropy:0.7038740515708923 - actor/kl_loss:1.0615367273203447e-05 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:97.69478225708008 - actor/lr:0.0 - training/global_step:13 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:342.8125 - response_length/max:512.0 - response_length/min:116.0 - response_length/clip_ratio:0.125 - prompt_length/mean:126.5 - prompt_length/max:148.0 - prompt_length/min:95.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.398155629634857e-06 - timing_s/generate_sequences:6.51384973526001 - timing_s/reshard:0.27366316318511963 - timing_s/gen:7.303674917668104 - timing_s/reward:0.008323979564011097 - timing_s/old_log_prob:1.0049456749111414 - timing_s/ref:1.5015000840649009 - timing_s/adv:0.0014216527342796326 - timing_s/update_actor:3.397887780331075 - timing_s/step:13.219286123290658 - timing_s/stop_profile:1.2777745723724365e-06 - timing_per_token_ms/update_actor:0.2262543468059046 - timing_per_token_ms/adv:9.466325304831753e-05 - timing_per_token_ms/gen:0.6657862276816868 - timing_per_token_ms/ref:0.09998002956884411 - perf/total_num_tokens:15018 - perf/time_per_step:13.219286123290658 - perf/throughput:1136.067398793967
+[36m(TaskRunner pid=69448)[0m step:14 - global_seqlen/min:11586 - global_seqlen/max:11586 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:11586 - global_seqlen/balanced_max:11586 - global_seqlen/mean:11586.0 - actor/entropy:0.3796064853668213 - actor/kl_loss:7.966215889609884e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.010869542136788368 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:1.4895538091659546 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.2588119506836 - actor/lr:0.0 - training/global_step:14 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.011419512331485748 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.011419512331485748 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:266.8125 - response_length/max:512.0 - response_length/min:133.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:95.25 - prompt_length/max:133.0 - prompt_length/min:73.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.316199243068695e-06 - timing_s/generate_sequences:6.29695987701416 - timing_s/reshard:0.27854031324386597 - timing_s/gen:7.102349130436778 - timing_s/reward:0.00791638158261776 - timing_s/old_log_prob:0.9934685984626412 - timing_s/ref:1.4787952490150928 - timing_s/adv:0.0016143666580319405 - timing_s/update_actor:3.4040172649547458 - timing_s/step:12.989733804017305 - timing_s/stop_profile:1.3522803783416748e-06 - timing_per_token_ms/update_actor:0.29380435568399327 - timing_per_token_ms/adv:0.0001393377056820249 - timing_per_token_ms/gen:0.8318516198684444 - timing_per_token_ms/ref:0.127636392975582 - perf/total_num_tokens:11586 - perf/time_per_step:12.989733804017305 - perf/throughput:891.9351369938639[36m(TaskRunner pid=69448)[0m Training Progress:  56%|█████▌    | 14/25 [03:04<02:23, 13.08s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  60%|██████    | 15/25 [03:17<02:10, 13.05s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  64%|██████▍   | 16/25 [03:30<01:57, 13.06s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  68%|██████▊   | 17/25 [03:43<01:44, 13.06s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  72%|███████▏  | 18/25 [03:56<01:31, 13.05s/it]
+
+[36m(TaskRunner pid=69448)[0m step:15 - global_seqlen/min:13206 - global_seqlen/max:13206 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13206 - global_seqlen/balanced_max:13206 - global_seqlen/mean:13206.0 - actor/entropy:0.4957880675792694 - actor/kl_loss:8.476409476543267e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.009292982518672943 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:1.194269061088562 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.71617126464844 - actor/lr:0.0 - training/global_step:15 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.00998571515083313 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.00998571515083313 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:306.6875 - response_length/max:512.0 - response_length/min:95.0 - response_length/clip_ratio:0.15625 - prompt_length/mean:106.0 - prompt_length/max:144.0 - prompt_length/min:73.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.3087486624717712e-06 - timing_s/generate_sequences:6.306819438934326 - timing_s/reshard:0.2863301932811737 - timing_s/gen:7.088896743021905 - timing_s/reward:0.007652008906006813 - timing_s/old_log_prob:0.996364776045084 - timing_s/ref:1.4881024900823832 - timing_s/adv:0.0014148484915494919 - timing_s/update_actor:3.385304979979992 - timing_s/step:12.969312828965485 - timing_s/stop_profile:1.2246891856193542e-06 - timing_per_token_ms/update_actor:0.25634597758443073 - timing_per_token_ms/adv:0.00010713679324166984 - timing_per_token_ms/gen:0.722324917772764 - timing_per_token_ms/ref:0.11268381721053938 - perf/total_num_tokens:13206 - perf/time_per_step:12.969312828965485 - perf/throughput:1018.2497850237602
+[36m(TaskRunner pid=69448)[0m step:16 - global_seqlen/min:13198 - global_seqlen/max:13198 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13198 - global_seqlen/balanced_max:13198 - global_seqlen/mean:13198.0 - actor/entropy:0.36294543743133545 - actor/kl_loss:6.963291014017159e-06 - actor/kl_coef:0.001 - actor/pg_loss:-0.015465250238776207 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:1.0885858535766602 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.4150276184082 - actor/lr:0.0 - training/global_step:16 - training/epoch:0 - critic/score/mean:0.0625 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.0625 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.0018728452268987894 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.0018728452268987894 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:308.6875 - response_length/max:512.0 - response_length/min:127.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:103.75 - prompt_length/max:120.0 - prompt_length/min:74.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.4996697902679443e-06 - timing_s/generate_sequences:6.325578689575195 - timing_s/reshard:0.31504321098327637 - timing_s/gen:7.151883355341852 - timing_s/reward:0.0076141199097037315 - timing_s/old_log_prob:1.00046113319695 - timing_s/ref:1.481422884389758 - timing_s/adv:0.0014264760538935661 - timing_s/update_actor:3.4438921846449375 - timing_s/step:13.088277104310691 - timing_s/stop_profile:1.3066455721855164e-06 - timing_per_token_ms/update_actor:0.2609404595124214 - timing_per_token_ms/adv:0.00010808274389252661 - timing_per_token_ms/gen:0.7240213965723681 - timing_per_token_ms/ref:0.11224601336488545 - perf/total_num_tokens:13198 - perf/time_per_step:13.088277104310691 - perf/throughput:1008.3832955869472
+[36m(TaskRunner pid=69448)[0m step:17 - global_seqlen/min:12486 - global_seqlen/max:12486 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:12486 - global_seqlen/balanced_max:12486 - global_seqlen/mean:12486.0 - actor/entropy:0.512839674949646 - actor/kl_loss:9.314341838262408e-06 - actor/kl_coef:0.001 - actor/pg_loss:-0.004618221893906593 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:1.1467541456222534 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.43559646606445 - actor/lr:0.0 - training/global_step:17 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.00936061143875122 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.00936061143875122 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:285.4375 - response_length/max:512.0 - response_length/min:148.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:104.75 - prompt_length/max:146.0 - prompt_length/min:79.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:1.8766149878501892e-06 - timing_s/generate_sequences:6.316270351409912 - timing_s/reshard:0.32553547620773315 - timing_s/gen:7.16513495054096 - timing_s/reward:0.00821803230792284 - timing_s/old_log_prob:1.0056948801502585 - timing_s/ref:1.4776695249602199 - timing_s/adv:0.0015545077621936798 - timing_s/update_actor:3.3920313455164433 - timing_s/step:13.051885224878788 - timing_s/stop_profile:1.259148120880127e-06 - timing_per_token_ms/update_actor:0.2716667744286756 - timing_per_token_ms/adv:0.0001245000610438635 - timing_per_token_ms/gen:0.7844465678280008 - timing_per_token_ms/ref:0.11834610963961395 - perf/total_num_tokens:12486 - perf/time_per_step:13.051885224878788 - perf/throughput:956.6434108844193
+[36m(TaskRunner pid=69448)[0m step:18 - global_seqlen/min:14455 - global_seqlen/max:14455 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:14455 - global_seqlen/balanced_max:14455 - global_seqlen/mean:14455.0 - actor/entropy:0.6490651369094849 - actor/kl_loss:9.996867873951487e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:98.2779312133789 - actor/lr:0.0 - training/global_step:18 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:346.09375 - response_length/max:512.0 - response_length/min:220.0 - response_length/clip_ratio:0.125 - prompt_length/mean:105.625 - prompt_length/max:130.0 - prompt_length/min:85.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.3422762751579285e-06 - timing_s/generate_sequences:6.333460330963135 - timing_s/reshard:0.2888319790363312 - timing_s/gen:7.133981200866401 - timing_s/reward:0.008246487006545067 - timing_s/old_log_prob:0.9927098490297794 - timing_s/ref:1.4796461490914226 - timing_s/adv:0.0014218119904398918 - timing_s/update_actor:3.4059822391718626 - timing_s/step:13.023642146028578 - timing_s/stop_profile:1.368112862110138e-06 - timing_per_token_ms/update_actor:0.23562658174831289 - timing_per_token_ms/adv:9.836125841853282e-05 - timing_per_token_ms/gen:0.6441518014326322 - timing_per_token_ms/ref:0.10236223791708216 - perf/total_num_tokens:14455 - perf/time_per_step:13.023642146028578 - perf/throughput:1109.90457492015
+[36m(TaskRunner pid=69448)[0m step:19 - global_seqlen/min:11837 - global_seqlen/max:11837 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:11837 - global_seqlen/balanced_max:11837 - global_seqlen/mean:11837.0 - actor/entropy:0.3909790515899658 - actor/kl_loss:8.829785912212174e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.012555772438645363 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.9741336703300476 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:97.74853897094727 - actor/lr:0.0 - training/global_step:19 - training/epoch:0 - critic/score/mean:0.03125 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.03125 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.004260870162397623 - critic/advantages/max:1.4999970197677612 - critic/advantages/min:-0.4999989867210388 - critic/returns/mean:-0.004260870162397623 - critic/returns/max:1.4999970197677612 - critic/returns/min:-0.4999989867210388 - response_length/mean:275.03125 - response_length/max:512.0 - response_length/min:136.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:94.875 - prompt_length/max:142.0 - prompt_length/min:79.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.5583431124687195e-06 - timing_s/generate_sequences:6.282153129577637 - timing_s/reshard:0.27939313650131226 - timing_s/gen:7.090627917088568 - timing_s/reward:0.007327169179916382 - timing_s/old_log_prob:0.9977094745263457 - timing_s/ref:1.5065256590023637 - timing_s/adv:0.0014965170994400978 - timing_s/update_actor:3.387581966817379 - timing_s/step:12.99281885009259 - timing_s/stop_profile:1.4351680874824524e-06 - timing_per_token_ms/update_actor:0.2861858550998884 - timing_per_token_ms/adv:0.0001264270591737854 - timing_per_token_ms/gen:0.8056616199396169 - timing_per_token_ms/ref:0.12727259094385096 - perf/total_num_tokens:11837 - perf/time_per_step:12.99281885009259 - perf/throughput:911.0417174726981[36m(TaskRunner pid=69448)[0m Training Progress:  76%|███████▌  | 19/25 [04:09<01:18, 13.03s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  80%|████████  | 20/25 [04:22<01:05, 13.05s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  84%|████████▍ | 21/25 [04:35<00:52, 13.12s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  88%|████████▊ | 22/25 [04:48<00:39, 13.10s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress:  92%|█████████▏| 23/25 [05:01<00:26, 13.11s/it]
+
+[36m(TaskRunner pid=69448)[0m step:20 - global_seqlen/min:13195 - global_seqlen/max:13195 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13195 - global_seqlen/balanced_max:13195 - global_seqlen/mean:13195.0 - actor/entropy:0.5848172903060913 - actor/kl_loss:1.0581310021962054e-05 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.71064758300781 - actor/lr:0.0 - training/global_step:20 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:315.09375 - response_length/max:512.0 - response_length/min:133.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:97.25 - prompt_length/max:111.0 - prompt_length/min:77.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.5657936930656433e-06 - timing_s/generate_sequences:6.335058212280273 - timing_s/reshard:0.2766541540622711 - timing_s/gen:7.133268006145954 - timing_s/reward:0.0078728087246418 - timing_s/old_log_prob:0.9967339374125004 - timing_s/ref:1.4924882119521499 - timing_s/adv:0.0015264172106981277 - timing_s/update_actor:3.4517944240942597 - timing_s/step:13.085228799842298 - timing_s/stop_profile:1.346692442893982e-06 - timing_per_token_ms/update_actor:0.26159866798743914 - timing_per_token_ms/adv:0.00011568148622191191 - timing_per_token_ms/gen:0.7074549247392595 - timing_per_token_ms/ref:0.1131101335318037 - perf/total_num_tokens:13195 - perf/time_per_step:13.085228799842298 - perf/throughput:1008.388940066453
+[36m(TaskRunner pid=69448)[0m step:21 - global_seqlen/min:15215 - global_seqlen/max:15215 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:15215 - global_seqlen/balanced_max:15215 - global_seqlen/mean:15215.0 - actor/entropy:0.48735687136650085 - actor/kl_loss:9.571460154234046e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.38886260986328 - actor/lr:0.0 - training/global_step:21 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:364.59375 - response_length/max:512.0 - response_length/min:162.0 - response_length/clip_ratio:0.15625 - prompt_length/mean:110.875 - prompt_length/max:135.0 - prompt_length/min:82.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.2975727915763855e-06 - timing_s/generate_sequences:6.527609825134277 - timing_s/reshard:0.3087526261806488 - timing_s/gen:7.3648322857916355 - timing_s/reward:0.008279076777398586 - timing_s/old_log_prob:0.99303078930825 - timing_s/ref:1.4872092781588435 - timing_s/adv:0.0014062421396374702 - timing_s/update_actor:3.415800410322845 - timing_s/step:13.272138614207506 - timing_s/stop_profile:1.3597309589385986e-06 - timing_per_token_ms/update_actor:0.22450216301826126 - timing_per_token_ms/adv:9.242472163243314e-05 - timing_per_token_ms/gen:0.6312533029734838 - timing_per_token_ms/ref:0.09774625554773865 - perf/total_num_tokens:15215 - perf/time_per_step:13.272138614207506 - perf/throughput:1146.3864598063124
+[36m(TaskRunner pid=69448)[0m step:22 - global_seqlen/min:13624 - global_seqlen/max:13624 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13624 - global_seqlen/balanced_max:13624 - global_seqlen/mean:13624.0 - actor/entropy:0.5259071588516235 - actor/kl_loss:8.977041716207168e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.26644515991211 - actor/lr:0.0 - training/global_step:22 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:322.375 - response_length/max:512.0 - response_length/min:168.0 - response_length/clip_ratio:0.125 - prompt_length/mean:103.375 - prompt_length/max:183.0 - prompt_length/min:69.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.4028122425079346e-06 - timing_s/generate_sequences:6.294992446899414 - timing_s/reshard:0.2922775149345398 - timing_s/gen:7.145573793910444 - timing_s/reward:0.007722100242972374 - timing_s/old_log_prob:0.9975684685632586 - timing_s/ref:1.4801936512812972 - timing_s/adv:0.0015528155490756035 - timing_s/update_actor:3.409201892092824 - timing_s/step:13.043354202993214 - timing_s/stop_profile:1.2898817658424377e-06 - timing_per_token_ms/update_actor:0.25023501850358365 - timing_per_token_ms/adv:0.000113976478939783 - timing_per_token_ms/gen:0.6926690377966697 - timing_per_token_ms/ref:0.10864604017038294 - perf/total_num_tokens:13624 - perf/time_per_step:13.043354202993214 - perf/throughput:1044.5166011725373
+[36m(TaskRunner pid=69448)[0m step:23 - global_seqlen/min:13849 - global_seqlen/max:13849 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13849 - global_seqlen/balanced_max:13849 - global_seqlen/mean:13849.0 - actor/entropy:0.3492412865161896 - actor/kl_loss:8.24699402812712e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.54156112670898 - actor/lr:0.0 - training/global_step:23 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:325.78125 - response_length/max:512.0 - response_length/min:158.0 - response_length/clip_ratio:0.0625 - prompt_length/mean:107.0 - prompt_length/max:137.0 - prompt_length/min:73.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.4382025003433228e-06 - timing_s/generate_sequences:6.341543197631836 - timing_s/reshard:0.2881401479244232 - timing_s/gen:7.125733535736799 - timing_s/reward:0.007446651346981525 - timing_s/old_log_prob:0.98758399579674 - timing_s/ref:1.4792250413447618 - timing_s/adv:0.0014247298240661621 - timing_s/update_actor:3.5219878992065787 - timing_s/step:13.125237104482949 - timing_s/stop_profile:1.2842938303947449e-06 - timing_per_token_ms/update_actor:0.25431351716416917 - timing_per_token_ms/adv:0.00010287600722551535 - timing_per_token_ms/gen:0.6835236005502925 - timing_per_token_ms/ref:0.10681096406561931 - perf/total_num_tokens:13849 - perf/time_per_step:13.125237104482949 - perf/throughput:1055.142843497269
+[36m(TaskRunner pid=69448)[0m step:24 - global_seqlen/min:12813 - global_seqlen/max:12813 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:12813 - global_seqlen/balanced_max:12813 - global_seqlen/mean:12813.0 - actor/entropy:0.5348484516143799 - actor/kl_loss:8.271238073120912e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.02885237243026495 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:1.1864618062973022 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.26724624633789 - actor/lr:0.0 - training/global_step:24 - training/epoch:0 - critic/score/mean:0.0625 - critic/score/max:1.0 - critic/score/min:0.0 - critic/rewards/mean:0.0625 - critic/rewards/max:1.0 - critic/rewards/min:0.0 - critic/advantages/mean:-0.014270680956542492 - critic/advantages/max:0.8660238981246948 - critic/advantages/min:-0.8660238981246948 - critic/returns/mean:-0.014270680956542492 - critic/returns/max:0.8660238981246948 - critic/returns/min:-0.8660238981246948 - response_length/mean:301.53125 - response_length/max:512.0 - response_length/min:101.0 - response_length/clip_ratio:0.1875 - prompt_length/mean:98.875 - prompt_length/max:131.0 - prompt_length/min:80.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:3.186054527759552e-06 - timing_s/generate_sequences:6.270688056945801 - timing_s/reshard:0.2964310348033905 - timing_s/gen:7.085545147769153 - timing_s/reward:0.007234844379127026 - timing_s/old_log_prob:0.9924770658835769 - timing_s/ref:1.480244355276227 - timing_s/adv:0.001432676799595356 - timing_s/update_actor:3.397874784655869 - timing_s/step:12.966450453735888 - timing_s/stop_profile:1.2936070561408997e-06 - timing_per_token_ms/update_actor:0.2651896343288745 - timing_per_token_ms/adv:0.0001118143135561817 - timing_per_token_ms/gen:0.7343294795076333 - timing_per_token_ms/ref:0.1155267583919634 - perf/total_num_tokens:12813 - perf/time_per_step:12.966450453735888 - perf/throughput:988.1655774428478[36m(TaskRunner pid=69448)[0m Training Progress:  96%|█████████▌| 24/25 [05:14<00:13, 13.06s/it]
+[36m(TaskRunner pid=69448)[0m Training Progress: 100%|██████████| 25/25 [05:27<00:00, 13.07s/it]Training Progress: 100%|██████████| 25/25 [05:27<00:00, 13.11s/it]
+
+[36m(TaskRunner pid=69448)[0m step:25 - global_seqlen/min:13762 - global_seqlen/max:13762 - global_seqlen/minmax_diff:0 - global_seqlen/balanced_min:13762 - global_seqlen/balanced_max:13762 - global_seqlen/mean:13762.0 - actor/entropy:0.29665330052375793 - actor/kl_loss:5.787417180158627e-06 - actor/kl_coef:0.001 - actor/pg_loss:0.0 - actor/pg_clipfrac:0.0 - actor/ppo_kl:0.0 - actor/pg_clipfrac_lower:0.0 - actor/grad_norm:0.0 - perf/mfu/actor:0.0 - perf/max_memory_allocated_gb:18.260924816131592 - perf/max_memory_reserved_gb:21.3125 - perf/cpu_memory_used_gb:99.6541976928711 - actor/lr:0.0 - training/global_step:25 - training/epoch:0 - critic/score/mean:0.0 - critic/score/max:0.0 - critic/score/min:0.0 - critic/rewards/mean:0.0 - critic/rewards/max:0.0 - critic/rewards/min:0.0 - critic/advantages/mean:0.0 - critic/advantages/max:0.0 - critic/advantages/min:0.0 - critic/returns/mean:0.0 - critic/returns/max:0.0 - critic/returns/min:0.0 - response_length/mean:326.8125 - response_length/max:512.0 - response_length/min:149.0 - response_length/clip_ratio:0.15625 - prompt_length/mean:103.25 - prompt_length/max:121.0 - prompt_length/min:73.0 - prompt_length/clip_ratio:0.0 - timing_s/start_profile:2.1709129214286804e-06 - timing_s/generate_sequences:6.35137414932251 - timing_s/reshard:0.33648884296417236 - timing_s/gen:7.209708254784346 - timing_s/reward:0.007767464034259319 - timing_s/old_log_prob:0.984343696385622 - timing_s/ref:1.486375778913498 - timing_s/adv:0.0014636246487498283 - timing_s/update_actor:3.3981275530532002 - timing_s/step:13.08939114306122 - timing_s/stop_profile:1.3187527656555176e-06 - timing_per_token_ms/update_actor:0.24692105457442234 - timing_per_token_ms/adv:0.00010635261217481677 - timing_per_token_ms/gen:0.6893964672771414 - timing_per_token_ms/ref:0.10800579704356184 - perf/total_num_tokens:13762 - perf/time_per_step:13.08939114306122 - perf/throughput:1051.3858016455818
+[36m(TaskRunner pid=69448)[0m 'Final validation metrics: None'
++ kill 66210
