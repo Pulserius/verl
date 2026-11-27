@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 
-# Shared implementation for the V100 experiment launchers. Invoke one of the
-# .slurm wrappers rather than running this file directly so the intended
-# experiment defaults and Slurm resources are explicit.
+# Shared GRPO launcher. PSC uses the Slurm wrappers. Other hosts can supply
+# their environment setup via VERL_GRPO_ENV_FILE.
 set -euo pipefail
 set -x
 
-module load anaconda3/2024.10-1
-module load cuda/12.4.0
-
-source /jet/home/hchen58/verl/local/grpo_baseline/common_v100_env.sh
+if [[ -n "${VERL_GRPO_ENV_FILE:-}" ]]; then
+    source "${VERL_GRPO_ENV_FILE}"
+else
+    module load anaconda3/2024.10-1
+    module load cuda/12.4.0
+    source /jet/home/hchen58/verl/local/grpo_baseline/common_v100_env.sh
+fi
 cd "${VERL_V100_SOURCE}"
 
 # Ray 2.43 can race while flushing task events as actors are destroyed. The
@@ -19,11 +21,11 @@ cd "${VERL_V100_SOURCE}"
 export RAY_task_events_report_interval_ms="${RAY_task_events_report_interval_ms:-0}"
 
 if [[ ! -x "${VERL_V100_ENV}/bin/python" ]]; then
-    echo "Missing ${VERL_V100_ENV}; run smoke_v100.slurm first." >&2
+    echo "Missing Python environment: ${VERL_V100_ENV}" >&2
     exit 1
 fi
 if [[ ! -f "${VERL_STORAGE}/data/gsm8k/train.parquet" ]]; then
-    echo "Missing prepared GSM8K data; run smoke_v100.slurm first." >&2
+    echo "Missing prepared GSM8K data under ${VERL_STORAGE}/data/gsm8k" >&2
     exit 1
 fi
 
