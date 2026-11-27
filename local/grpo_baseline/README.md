@@ -1,10 +1,173 @@
 # Course-project GRPO experiment runbook
 
-These scripts keep the veRL environment, model cache, data, logs, and profiles
+On PSC, these scripts keep the veRL environment, model cache, data, logs, and profiles
 under `/ocean/projects/cis260267p/hchen58/verl_project`. Nothing is installed
 with Conda and no Python environment is written to the 25 GB home filesystem.
 The system Anaconda module supplies only the Python 3.12 interpreter used by
 `uv`.
+
+## AWS T4 setup and validation
+
+The AWS setup uses the 580-server NVIDIA compute driver and an isolated Python
+3.12 environment in `outputs/grpo-aws`. `nvidia-smi` should list the four T4s.
+PyTorch should be able to allocate a CUDA tensor. Run the commands from the
+repository root.
+
+### Prepare a fresh environment
+
+With `uv` available, extract veRL v0.5.0 from the local Git tag and apply the
+T4 compatibility patch. It enables padded FP16 training with PyTorch SDPA
+and lets the launcher control vLLM prefix caching.
+
+```bash
+source local/grpo_baseline/aws_env.sh
+mkdir -p "$VERL_V100_SOURCE"
+git archive v0.5.0 | tar -xf - -C "$VERL_V100_SOURCE"
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-t4.patch
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-rollout-scheduler.patch
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-scheduler-optimization.patch
+cp local/grpo_baseline/rollout_scheduling.py "$VERL_V100_SOURCE/verl/utils/rollout_scheduling.py"
+uv --no-config venv --python 3.12 "$VERL_V100_ENV"
+uv --no-config pip install --python "$VERL_V100_ENV/bin/python" \
+    --constraint local/grpo_baseline/constraints-v100.txt \
+    --editable "$VERL_V100_SOURCE[vllm]" xformers torchvision torchaudio
+uv --no-config pip freeze --python "$VERL_V100_ENV/bin/python" > "$VERL_STORAGE/packages.txt"
+
+"$VERL_V100_ENV/bin/python" - "$MODEL_PATH" <<'PY'
+import sys
+from huggingface_hub import snapshot_download
+
+snapshot_download(
+    "Qwen/Qwen2.5-0.5B-Instruct",
+    revision="7ae557604adf67be50417f59c2c2f167def9a775",
+    local_dir=sys.argv[1],
+    allow_patterns=["config.json", "generation_config.json", "tokenizer*.json", "vocab.json", "merges.txt", "model.safetensors"],
+)
+PY
+(cd "$VERL_V100_SOURCE" && "$VERL_V100_ENV/bin/python" examples/data_preprocess/gsm8k.py \
+    --local_dir "$VERL_STORAGE/data/gsm8k")
+```
+
+### Run two-step smoke tests
+
+Each step samples four answers for each of four math prompts and runs scoring
+and the GRPO actor update. The 128-token answer cap keeps smoke tests small.
+
+```bash
+(
+    set -e
+    source local/grpo_baseline/aws_env.sh
+    for gpu_count in 1 2; do
+        visible_devices=0
+        if [[ "$gpu_count" == 2 ]]; then visible_devices=0,1; fi
+        CUDA_VISIBLE_DEVICES="$visible_devices" \
+        VERL_GRPO_ENV_FILE="$PWD/local/grpo_baseline/aws_env.sh" \
+        N_GPUS="$gpu_count" RUN_TAG="smoke-${gpu_count}gpu" TOTAL_TRAINING_STEPS=2 \
+        TRAIN_BATCH_SIZE=4 ROLLOUT_N=4 PPO_MINI_BATCH_SIZE=4 PPO_MICRO_BATCH_SIZE=1 \
+        MAX_RESPONSE_LENGTH=128 MAX_NUM_BATCHED_TOKENS=1024 MAX_NUM_SEQS=16 \
+        bash local/grpo_baseline/run_v100_grpo.sh > "$VERL_STORAGE/logs/smoke-${gpu_count}gpu.log" 2>&1
+    done
+)
+```
+
+To check the planned workload size, run two steps with the launcher's defaults
+of eight prompts, four responses per prompt, and a 512-token response cap.
+
+```bash
+source local/grpo_baseline/aws_env.sh
+CUDA_VISIBLE_DEVICES=0,1 VERL_GRPO_ENV_FILE="$PWD/local/grpo_baseline/aws_env.sh" \
+    N_GPUS=2 RUN_TAG=smoke-2gpu-cap512 TOTAL_TRAINING_STEPS=2 \
+    bash local/grpo_baseline/run_v100_grpo.sh > "$VERL_STORAGE/logs/smoke-2gpu-cap512.log" 2>&1
+```
+
+### Replay saved rollout lengths on CPU
+
+The first five batches supply initial response-length estimates. Each later
+batch uses only earlier observations. The scheduling metric is the response
+token count assigned to the busiest worker.
+
+```bash
+source local/grpo_baseline/aws_env.sh
+"$VERL_V100_ENV/bin/python" local/grpo_baseline/analyze_midterm.py trace \
+    --trace-dir artifacts/midterm_2026_11_04/rollouts/qwen25_fixed_trace \
+    --model "$MODEL_PATH" --history-warmup-steps 5 \
+    --summary-output "$VERL_STORAGE/results/trace-summary.csv" \
+    --schedule-output "$VERL_STORAGE/results/length-aware-replay.csv"
+```
+
+### Benchmark live rollout dispatch
+
+The launcher uses two GPUs, frozen weights, and 25 training steps. Each policy
+owns the same number of requests on each worker. Static dispatch uses the
+original contiguous chunks. Round-robin alternates workers. History-based
+dispatch uses prompt length plus the mean response length from earlier batches
+in the same 16-token prompt bucket, falling back to the global mean for a new
+bucket. It places expensive requests first on the worker with the lowest
+predicted load that still has room in its chunk.
+
+The controller restores the request order before reward scoring and GRPO
+grouping. All policies seed each logical request individually. The summary
+checks prompt hashes and counts batches with identical generated token hashes.
+The worker finish gap measures the elapsed time between the first and last
+worker returning from vLLM generation. The scheduling metric measures work
+on the controller before dispatch and after collection, including seed setup
+and order restoration. The first five steps serve as warmup.
+
+```bash
+bash local/grpo_baseline/run_aws_scheduler.sh static 0
+bash local/grpo_baseline/run_aws_scheduler.sh history 0
+bash local/grpo_baseline/run_aws_scheduler.sh round_robin 0
+python3 local/grpo_baseline/summarize_scheduler.py \
+    outputs/grpo-aws/logs/scheduler-b8-n4-*.log \
+    --output-dir outputs/grpo-aws/results
+```
+
+### Compare schedulers on four GPUs
+
+Each batch contains eight prompts with three sampled answers per prompt and
+six requests per GPU. The longest-response policy (`tail`) uses the same
+history-based estimates as `history`. Its assignment score is the predicted
+total prompt and response tokens on a worker plus four times its longest
+predicted response. The multiplier is a fixed heuristic selected during CPU
+replay. The live comparison measures generation time directly.
+
+For the replay, omit one answer position per prompt from the saved midterm
+trace. Repeat for all four positions and score steps 6 through 25 in each
+pass. The four passes reuse the same trace batches. The oracle placement
+uses completed response lengths to estimate headroom in the token-load proxy.
+
+The frozen-weight comparison times round-robin, history, and `tail` on each
+batch. It repeats all six possible orders to balance position effects and
+uses the round-robin output for the training path. Each policy keeps its own
+history from earlier steps. The first six steps are warmup, followed by 24
+matched measurements per seed. The trainer's full-step time includes all
+three rollouts.
+
+```bash
+bash local/grpo_baseline/run_aws_scheduler_comparison.sh 0 30
+bash local/grpo_baseline/run_aws_scheduler_comparison.sh 1 30
+python3 local/grpo_baseline/summarize_scheduler_comparison.py \
+    outputs/grpo-aws/logs/scheduler-g4-b8-n3-compare-seed*-steps30.log \
+    --output-dir outputs/grpo-aws/results/four-gpu-comparison
+```
+
+### Audit proposal evaluation metrics
+
+After the complete two- and four-GPU scheduler runs are present, generate the
+proposal-aligned metric audit without launching veRL:
+
+```bash
+python3 local/grpo_baseline/audit_scheduler_metrics.py \
+    --storage-dir outputs/grpo-aws \
+    --output-dir outputs/grpo-aws/results/proposal-metrics
+```
+
+The audit validates every measured request assignment and writes policy-level,
+step-level, and worker-level tables. It adds trajectory throughput, worker-time
+coefficients of variation, prompt and response distributions, paired descriptive
+bootstrap intervals, and whole-process GPU utilization and memory summaries.
+The GPU profiles cover the model-resident interval of the full veRL process and
+cannot isolate rollout utilization from weight synchronization or actor work.
 
 ## Submit
 
