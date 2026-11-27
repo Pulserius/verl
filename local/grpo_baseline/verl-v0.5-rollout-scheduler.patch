@@ -1,0 +1,189 @@
+diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
+--- a/verl/trainer/ppo/ray_trainer.py
++++ b/verl/trainer/ppo/ray_trainer.py
+@@ -52,6 +52,7 @@
+     process_validation_metrics,
+ )
+ from verl.trainer.ppo.reward import compute_reward, compute_reward_async
++from verl.trainer.ppo.rollout_dispatch import RolloutDispatch
+ from verl.utils.checkpoint.checkpoint_manager import find_latest_ckpt_path, should_save_ckpt_esi
+ from verl.utils.debug import marked_timer
+ from verl.utils.metric import (
+@@ -1101,6 +1102,23 @@
+ 
+         self.global_steps = 0
+ 
++        rollout_policy = self.config.trainer.get("rollout_policy")
++        rollout_dispatch = None
++        if rollout_policy is not None:
++            rollout_config = self.config.actor_rollout_ref.rollout
++            if (
++                self.async_rollout_mode
++                or rollout_config.name != "vllm"
++                or rollout_config.tensor_model_parallel_size != 1
++                or self.config.trainer.nnodes != 1
++                or self.config.algorithm.adv_estimator != AdvantageEstimator.GRPO
++                or self.config.actor_rollout_ref.actor.strategy not in {"fsdp", "fsdp2"}
++            ):
++                raise ValueError("Rollout scheduling requires single-node synchronous vLLM GRPO with FSDP and TP=1")
++            rollout_dispatch = RolloutDispatch(
++                rollout_policy, self.actor_rollout_wg.world_size, rollout_config.get("seed", 0)
++            )
++
+         # load checkpoint before doing anything
+         self._load_checkpoint()
+ 
+@@ -1167,7 +1185,11 @@
+                 with marked_timer("step", timing_raw):
+                     # generate a batch
+                     with marked_timer("gen", timing_raw, color="red"):
+-                        if not self.async_rollout_mode:
++                        if rollout_dispatch is not None:
++                            gen_batch_output, rollout_record = rollout_dispatch.generate(
++                                gen_batch, self.actor_rollout_wg.generate_sequences, self.global_steps
++                            )
++                        elif not self.async_rollout_mode:
+                             gen_batch_output = self.actor_rollout_wg.generate_sequences(gen_batch)
+                         else:
+                             gen_batch_output = self.async_rollout_manager.generate_sequences(gen_batch)
+@@ -1404,6 +1426,8 @@
+                     self.train_dataloader.sampler.update(batch=batch)
+ 
+                 # TODO: make a canonical logger that supports various backend
++                if rollout_dispatch is not None:
++                    print("rollout_benchmark " + json.dumps(rollout_record), flush=True)
+                 logger.log(data=metrics, step=self.global_steps)
+ 
+                 progress_bar.update(1)
+diff --git a/verl/trainer/ppo/rollout_dispatch.py b/verl/trainer/ppo/rollout_dispatch.py
+new file mode 100644
+--- /dev/null
++++ b/verl/trainer/ppo/rollout_dispatch.py
+@@ -0,0 +1,88 @@
++"""Route synchronous GRPO rollouts while preserving their prompt groups."""
++
++from collections.abc import Callable
++from hashlib import sha256
++from time import perf_counter
++
++import numpy as np
++import torch
++
++from verl import DataProto
++from verl.utils.rollout_scheduling import ResponseLengthHistory, assign_by_cost
++
++
++class RolloutDispatch:
++    """Integrate equal-count assignment with veRL's contiguous worker dispatch."""
++
++    def __init__(self, policy: str, workers: int, seed: int):
++        if policy not in {"static", "round_robin", "history"}:
++            raise ValueError(f"Unknown rollout policy {policy!r}")
++        self.policy = policy
++        self.workers = workers
++        self.seed = seed
++        self.history = ResponseLengthHistory()
++
++    def _partition(self, prompt_lengths: list[int]) -> list[list[int]]:
++        count = len(prompt_lengths)
++        if count == 0 or count % self.workers:
++            raise ValueError("Rollout batches must split evenly across workers")
++        chunk_size = count // self.workers
++        if self.policy == "static":
++            return [list(range(start, start + chunk_size)) for start in range(0, count, chunk_size)]
++        if self.policy == "round_robin":
++            return [list(range(worker, count, self.workers)) for worker in range(self.workers)]
++        estimates = [tokens + self.history.predict(tokens) for tokens in prompt_lengths]
++        return assign_by_cost(estimates, self.workers)
++
++    def generate(
++        self, batch: DataProto, generate_sequences: Callable[[DataProto], DataProto], step: int
++    ) -> tuple[DataProto, dict]:
++        started_at = perf_counter()
++        prompt_lengths = batch.batch["attention_mask"].sum(dim=-1).tolist()
++        partitions = self._partition(prompt_lengths)
++        permutation = np.array([index for partition in partitions for index in partition], dtype=np.int64)
++        scheduled = batch.select_idxs(permutation)
++        # Draw the seeds before reordering so each logical request keeps the same seed.
++        rng = np.random.default_rng([self.seed, step])
++        seeds = rng.integers(0, 2**63 - 1, size=len(batch))
++        scheduled.non_tensor_batch["rollout_request_index"] = permutation.astype(object)
++        scheduled.non_tensor_batch["rollout_request_seed"] = seeds[permutation].astype(object)
++        dispatched_at = perf_counter()
++
++        output = generate_sequences(scheduled)
++
++        received_at = perf_counter()
++        indices = output.non_tensor_batch.pop("rollout_request_index").astype(np.int64)
++        if not np.array_equal(indices, permutation):
++            raise RuntimeError("Rollout workers returned a different request order than dispatched")
++        worker_started = output.non_tensor_batch.pop("rollout_worker_started_at")
++        worker_finished = output.non_tensor_batch.pop("rollout_worker_finished_at")
++        chunk_size = len(batch) // self.workers
++        worker_generation = [
++            float(finish - start)
++            for start, finish in zip(worker_started[::chunk_size], worker_finished[::chunk_size], strict=True)
++        ]
++        worker_finish = [float(finish - dispatched_at) for finish in worker_finished[::chunk_size]]
++
++        output.reorder(torch.from_numpy(np.argsort(indices)))
++        if not torch.equal(output.batch["prompts"], batch.batch["input_ids"]):
++            raise RuntimeError("Rollout outputs did not match the original prompt order")
++        responses = output.batch["responses"]
++        response_lengths = output.batch["attention_mask"][:, -responses.shape[1] :].sum(dim=-1).tolist()
++        if self.policy == "history":
++            self.history.observe(prompt_lengths, response_lengths)
++        schedule_s = dispatched_at - started_at + perf_counter() - received_at
++
++        record = {
++            "policy": self.policy,
++            "seed": self.seed,
++            "step": step,
++            "assignment": partitions,
++            "prompt_sha256": sha256(batch.batch["input_ids"].numpy().tobytes()).hexdigest(),
++            "response_sha256": sha256(responses.numpy().tobytes()).hexdigest(),
++            "worker_response_tokens": [sum(response_lengths[index] for index in group) for group in partitions],
++            "worker_generation_s": worker_generation,
++            "worker_finish_s": worker_finish,
++            "schedule_s": schedule_s,
++        }
++        return output, record
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py b/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
+--- a/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
+@@ -33,6 +33,7 @@
+ import threading
+ from contextlib import contextmanager
+ from copy import deepcopy
++from time import perf_counter
+ from types import MethodType
+ from typing import Any
+ 
+@@ -316,12 +317,26 @@
+ 
+         # users can customize different sampling_params at different run
+         with self.update_sampling_params(**kwargs):
++            request_seeds = non_tensor_batch.pop("rollout_request_seed", None)
++            sampling_params = self.sampling_params
++            if request_seeds is not None:
++                started_at = perf_counter()
++                sampling_params = []
++                for seed in request_seeds:
++                    params = self.sampling_params.clone()
++                    params.seed = int(seed)
++                    params.__dict__.pop("sampling_type", None)
++                    sampling_params.append(params)
+             outputs = self.inference_engine.generate(
+                 prompts=vllm_inputs,  # because we have already convert it to prompt token id
+-                sampling_params=self.sampling_params,
++                sampling_params=sampling_params,
+                 lora_request=lora_requests,
+                 use_tqdm=False,
+             )
++            if request_seeds is not None:
++                finished_at = perf_counter()
++                non_tensor_batch["rollout_worker_started_at"] = np.full(batch_size, started_at, dtype=object)
++                non_tensor_batch["rollout_worker_finished_at"] = np.full(batch_size, finished_at, dtype=object)
+ 
+             # TODO(sgm): disable logprob when recompute_log_prob is enable
+             # if n = 1: (bs, response_length) ; if n > 1: (bs * n, response_length)

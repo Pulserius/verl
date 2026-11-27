@@ -17,9 +17,13 @@ import random
 import re
 import statistics
 from collections import defaultdict
+from collections.abc import Iterable, Sequence
 from pathlib import Path
-from typing import Iterable
 
+if __package__:
+    from .rollout_scheduling import ResponseLengthHistory, assign_by_cost
+else:
+    from rollout_scheduling import ResponseLengthHistory, assign_by_cost
 
 ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 STEP_RE = re.compile(r"step:(\d+)\s+-")
@@ -149,6 +153,10 @@ def assign_lpt(costs: list[int], workers: int) -> list[int]:
     return loads
 
 
+def assign_estimated_costs(costs: list[int], estimates: Sequence[float], workers: int) -> list[int]:
+    return [sum(costs[index] for index in partition) for partition in assign_by_cost(estimates, workers)]
+
+
 def load_stats(loads: list[int]) -> tuple[float, float]:
     makespan = max(loads)
     ideal = sum(loads) / len(loads)
@@ -176,7 +184,11 @@ def trace_mode(args: argparse.Namespace) -> None:
                 )
                 records_by_step[int(record["step"])].append(record)
 
-    records = [record for step in sorted(records_by_step) for record in records_by_step[step]]
+    steps = sorted(records_by_step)
+    warmup = args.history_warmup_steps
+    if warmup is not None and not 0 <= warmup < len(steps):
+        raise SystemExit("--history-warmup-steps must leave at least one step for evaluation")
+    records = [record for step in steps for record in records_by_step[step]]
     prompt_lengths = [int(record["prompt_tokens"]) for record in records]
     response_lengths = [int(record["response_tokens"]) for record in records]
     rewards = [float(record["score"]) for record in records]
@@ -200,11 +212,24 @@ def trace_mode(args: argparse.Namespace) -> None:
 
     random_generator = random.Random(args.seed)
     policies: dict[str, list[tuple[float, float]]] = defaultdict(list)
-    for step in sorted(records_by_step):
-        costs = [int(record["response_tokens"]) for record in records_by_step[step]]
+    history = ResponseLengthHistory()
+    for index, step in enumerate(steps):
+        batch = records_by_step[step]
+        costs = [int(record["response_tokens"]) for record in batch]
+        prompts = [int(record["prompt_tokens"]) for record in batch]
+        if warmup is not None and index < warmup:
+            history.observe(prompts, costs)
+            continue
         policies["equal-count contiguous"].append(load_stats(assign_contiguous(costs, args.workers)))
         policies["equal-count round-robin"].append(load_stats(assign_round_robin(costs, args.workers)))
-        policies["oracle LPT"].append(load_stats(assign_lpt(costs, args.workers)))
+        if warmup is None:
+            policies["oracle LPT"].append(load_stats(assign_lpt(costs, args.workers)))
+        else:
+            estimates = [tokens + history.predict(tokens) for tokens in prompts]
+            policies["prompt-length LPT"].append(load_stats(assign_estimated_costs(costs, prompts, args.workers)))
+            policies["history LPT"].append(load_stats(assign_estimated_costs(costs, estimates, args.workers)))
+            policies["oracle LPT (equal count)"].append(load_stats(assign_estimated_costs(costs, costs, args.workers)))
+            history.observe(prompts, costs)
         random_trials = []
         for _ in range(args.random_trials):
             shuffled = costs.copy()
@@ -294,6 +319,11 @@ def build_parser() -> argparse.ArgumentParser:
     trace.add_argument("--workers", type=int, default=2)
     trace.add_argument("--random-trials", type=int, default=1000)
     trace.add_argument("--seed", type=int, default=0)
+    trace.add_argument(
+        "--history-warmup-steps",
+        type=int,
+        help="compare prompt and history estimates using only earlier steps, after this many warmup steps",
+    )
     trace.add_argument("--summary-output", required=True)
     trace.add_argument("--schedule-output", required=True)
     trace.set_defaults(function=trace_mode)
