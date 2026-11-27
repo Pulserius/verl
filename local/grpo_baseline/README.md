@@ -169,6 +169,29 @@ bootstrap intervals, and whole-process GPU utilization and memory summaries.
 The GPU profiles cover the model-resident interval of the full veRL process and
 cannot isolate rollout utilization from weight synchronization or actor work.
 
+### Analyze scheduling headroom
+
+Use the validated Phase 1 worker table and raw matched four-GPU records to
+cross-validate a completion-time model, evaluate causal response-length
+predictors, and replay oracle and deployable scheduling policies:
+
+```bash
+source local/grpo_baseline/aws_env.sh
+"$VERL_V100_ENV/bin/python" local/grpo_baseline/analyze_scheduler_ceiling.py \
+    --storage-dir outputs/grpo-aws \
+    --phase1-dir outputs/grpo-aws/results/proposal-metrics \
+    --output-dir outputs/grpo-aws/results/scheduler-ceiling
+```
+
+The analysis trains each latency-model fold on one live seed and evaluates it
+on the other. Every causal response estimate uses only earlier rollout steps.
+Counterfactual makespans are model predictions used to screen policies; they
+must not be reported as measured latency improvements. The live data contains
+exactly six requests per GPU, so adaptive-count replay rows are explicitly
+marked out-of-distribution and excluded from the live-test decision gate. The
+perfect-information equal-count policy uses 20 deterministic random restarts
+plus pairwise-swap local search to test the robustness of its headroom estimate.
+
 ## Submit
 
 Submit the one-hour L40S smoke test:
