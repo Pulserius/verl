@@ -44,6 +44,7 @@ MAX_NUM_SEQS="${MAX_NUM_SEQS:-32}"
 TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-25}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-0}"
 ROLLOUT_POLICY="${ROLLOUT_POLICY:-}"
+BENCHMARK_ROLLOUT_POLICIES="${BENCHMARK_ROLLOUT_POLICIES:-false}"
 ROLLOUT_TEMPERATURE="${ROLLOUT_TEMPERATURE:-1.0}"
 ROLLOUT_TOP_P="${ROLLOUT_TOP_P:-1.0}"
 ROLLOUT_TOP_K="${ROLLOUT_TOP_K:--1}"
@@ -259,9 +260,15 @@ fi
 
 if [[ -n "${ROLLOUT_POLICY}" ]]; then
     case "${ROLLOUT_POLICY}" in
-        static|round_robin|history) TRAIN_CMD+=("+trainer.rollout_policy=${ROLLOUT_POLICY}") ;;
+        static|round_robin|history|tail) TRAIN_CMD+=("+trainer.rollout_policy=${ROLLOUT_POLICY}") ;;
         *) echo "Unknown rollout policy: ${ROLLOUT_POLICY}" >&2; exit 2 ;;
     esac
 fi
+
+case "${BENCHMARK_ROLLOUT_POLICIES}" in
+    true) TRAIN_CMD+=("+trainer.benchmark_rollout_policies=true") ;;
+    false) ;;
+    *) echo "BENCHMARK_ROLLOUT_POLICIES must be true or false" >&2; exit 2 ;;
+esac
 
 "${TRAIN_CMD[@]}"

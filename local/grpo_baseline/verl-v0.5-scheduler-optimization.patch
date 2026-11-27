@@ -1,0 +1,146 @@
+diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
+--- a/verl/trainer/ppo/ray_trainer.py
++++ b/verl/trainer/ppo/ray_trainer.py
+@@ -52,7 +52,7 @@
+     process_validation_metrics,
+ )
+ from verl.trainer.ppo.reward import compute_reward, compute_reward_async
+-from verl.trainer.ppo.rollout_dispatch import RolloutDispatch
++from verl.trainer.ppo.rollout_dispatch import RolloutDispatch, compare_rollouts
+ from verl.utils.checkpoint.checkpoint_manager import find_latest_ckpt_path, should_save_ckpt_esi
+ from verl.utils.debug import marked_timer
+ from verl.utils.metric import (
+@@ -1103,7 +1103,11 @@
+         self.global_steps = 0
+ 
+         rollout_policy = self.config.trainer.get("rollout_policy")
++        benchmark_policies = self.config.trainer.get("benchmark_rollout_policies", False)
++        if benchmark_policies and (rollout_policy != "round_robin" or self.config.actor_rollout_ref.actor.optim.lr != 0):
++            raise ValueError("Rollout policy comparisons require round-robin as the training policy and frozen weights")
+         rollout_dispatch = None
++        comparison_dispatchers = {}
+         if rollout_policy is not None:
+             rollout_config = self.config.actor_rollout_ref.rollout
+             if (
+@@ -1118,6 +1122,12 @@
+             rollout_dispatch = RolloutDispatch(
+                 rollout_policy, self.actor_rollout_wg.world_size, rollout_config.get("seed", 0)
+             )
++            if benchmark_policies:
++                comparison_dispatchers["round_robin"] = rollout_dispatch
++                for policy in ("history", "tail"):
++                    comparison_dispatchers[policy] = RolloutDispatch(
++                        policy, rollout_dispatch.workers, rollout_dispatch.seed
++                    )
+ 
+         # load checkpoint before doing anything
+         self._load_checkpoint()
+@@ -1185,10 +1195,18 @@
+                 with marked_timer("step", timing_raw):
+                     # generate a batch
+                     with marked_timer("gen", timing_raw, color="red"):
+-                        if rollout_dispatch is not None:
++                        if comparison_dispatchers:
++                            gen_batch_output, rollout_records = compare_rollouts(
++                                comparison_dispatchers,
++                                gen_batch,
++                                self.actor_rollout_wg.generate_sequences,
++                                self.global_steps,
++                            )
++                        elif rollout_dispatch is not None:
+                             gen_batch_output, rollout_record = rollout_dispatch.generate(
+                                 gen_batch, self.actor_rollout_wg.generate_sequences, self.global_steps
+                             )
++                            rollout_records = [rollout_record]
+                         elif not self.async_rollout_mode:
+                             gen_batch_output = self.actor_rollout_wg.generate_sequences(gen_batch)
+                         else:
+@@ -1427,7 +1445,8 @@
+ 
+                 # TODO: make a canonical logger that supports various backend
+                 if rollout_dispatch is not None:
+-                    print("rollout_benchmark " + json.dumps(rollout_record), flush=True)
++                    for rollout_record in rollout_records:
++                        print("rollout_benchmark " + json.dumps(rollout_record), flush=True)
+                 logger.log(data=metrics, step=self.global_steps)
+ 
+                 progress_bar.update(1)
+diff --git a/verl/trainer/ppo/rollout_dispatch.py b/verl/trainer/ppo/rollout_dispatch.py
+--- a/verl/trainer/ppo/rollout_dispatch.py
++++ b/verl/trainer/ppo/rollout_dispatch.py
+@@ -2,6 +2,7 @@
+ 
+ from collections.abc import Callable
+ from hashlib import sha256
++from itertools import permutations
+ from time import perf_counter
+ 
+ import numpy as np
+@@ -10,12 +11,14 @@
+ from verl import DataProto
+ from verl.utils.rollout_scheduling import ResponseLengthHistory, assign_by_cost
+ 
++COMPARISON_ORDERS = tuple(permutations(("round_robin", "history", "tail")))
++
+ 
+ class RolloutDispatch:
+     """Integrate equal-count assignment with veRL's contiguous worker dispatch."""
+ 
+     def __init__(self, policy: str, workers: int, seed: int):
+-        if policy not in {"static", "round_robin", "history"}:
++        if policy not in {"static", "round_robin", "history", "tail"}:
+             raise ValueError(f"Unknown rollout policy {policy!r}")
+         self.policy = policy
+         self.workers = workers
+@@ -31,8 +34,9 @@
+             return [list(range(start, start + chunk_size)) for start in range(0, count, chunk_size)]
+         if self.policy == "round_robin":
+             return [list(range(worker, count, self.workers)) for worker in range(self.workers)]
+-        estimates = [tokens + self.history.predict(tokens) for tokens in prompt_lengths]
+-        return assign_by_cost(estimates, self.workers)
++        responses = [self.history.predict(tokens) for tokens in prompt_lengths]
++        estimates = [tokens + response for tokens, response in zip(prompt_lengths, responses, strict=True)]
++        return assign_by_cost(estimates, self.workers, response_estimates=responses if self.policy == "tail" else None)
+ 
+     def generate(
+         self, batch: DataProto, generate_sequences: Callable[[DataProto], DataProto], step: int
+@@ -69,7 +73,7 @@
+             raise RuntimeError("Rollout outputs did not match the original prompt order")
+         responses = output.batch["responses"]
+         response_lengths = output.batch["attention_mask"][:, -responses.shape[1] :].sum(dim=-1).tolist()
+-        if self.policy == "history":
++        if self.policy in {"history", "tail"}:
+             self.history.observe(prompt_lengths, response_lengths)
+         schedule_s = dispatched_at - started_at + perf_counter() - received_at
+ 
+@@ -80,9 +84,30 @@
+             "assignment": partitions,
+             "prompt_sha256": sha256(batch.batch["input_ids"].numpy().tobytes()).hexdigest(),
+             "response_sha256": sha256(responses.numpy().tobytes()).hexdigest(),
++            "prompt_lengths": prompt_lengths,
++            "response_lengths": response_lengths,
+             "worker_response_tokens": [sum(response_lengths[index] for index in group) for group in partitions],
+             "worker_generation_s": worker_generation,
+             "worker_finish_s": worker_finish,
+             "schedule_s": schedule_s,
+         }
+         return output, record
++
++
++def compare_rollouts(
++    dispatchers: dict[str, RolloutDispatch], batch: DataProto, generate: Callable[[DataProto], DataProto], step: int
++) -> tuple[DataProto, list[dict]]:
++    """Time each policy on the same frozen step and return round-robin's training data."""
++    order = COMPARISON_ORDERS[(step - 1) % len(COMPARISON_ORDERS)]
++    records = []
++    training_output = None
++    for position, policy in enumerate(order, start=1):
++        start = perf_counter()
++        output, record = dispatchers[policy].generate(batch, generate, step)
++        record["generation_s"] = perf_counter() - start
++        record["order"] = position
++        records.append(record)
++        if policy == "round_robin":
++            training_output = output
++    assert training_output is not None
++    return training_output, records
