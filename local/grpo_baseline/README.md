@@ -26,6 +26,7 @@ git archive v0.5.0 | tar -xf - -C "$VERL_V100_SOURCE"
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-t4.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-rollout-scheduler.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-scheduler-optimization.patch
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-controlled-length-profiles.patch
 cp local/grpo_baseline/rollout_scheduling.py "$VERL_V100_SOURCE/verl/utils/rollout_scheduling.py"
 uv --no-config venv --python 3.12 "$VERL_V100_ENV"
 uv --no-config pip install --python "$VERL_V100_ENV/bin/python" \
@@ -191,6 +192,37 @@ exactly six requests per GPU, so adaptive-count replay rows are explicitly
 marked out-of-distribution and excluded from the live-test decision gate. The
 perfect-information equal-count policy uses 20 deterministic random restarts
 plus pairwise-swap local search to test the robustness of its headroom estimate.
+
+### Run controlled response-variance and worker-count experiments
+
+Phase 3 uses synthetic per-request response budgets tied to the same 16-token
+prompt buckets observed by the history scheduler. Low, medium, and high profiles
+use budgets `(224, 256, 288)`, `(128, 256, 384)`, and `(32, 256, 512)` tokens.
+Generation ignores EOS and the response mask preserves the exact requested
+budget, so every policy performs the same amount of decoding work even when its
+sampled token content differs. These are scheduler stress tests, not natural
+GSM8K response distributions.
+
+```bash
+for profile in low medium high; do
+    for seed in 0 1; do
+        bash local/grpo_baseline/run_aws_scheduler_phase3.sh 4 "$profile" "$seed" 30
+    done
+done
+for seed in 0 1; do
+    bash local/grpo_baseline/run_aws_scheduler_phase3.sh 2 high "$seed" 30
+done
+
+python3 local/grpo_baseline/analyze_phase3_experiments.py \
+    --storage-dir outputs/grpo-aws \
+    --phase1-dir outputs/grpo-aws/results/proposal-metrics \
+    --output-dir outputs/grpo-aws/results/phase3-controlled
+```
+
+The analyzer requires the complete eight-run matrix, validates every realized
+response budget and assignment, and checks prompt identity across profiles and
+worker counts. It reports paired scheduler effects, matched two-versus-four-GPU
+scaling, full-process GPU profiles, and updated proposal coverage.
 
 ## Submit
 

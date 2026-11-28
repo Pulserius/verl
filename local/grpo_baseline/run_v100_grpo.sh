@@ -45,6 +45,7 @@ TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-25}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-0}"
 ROLLOUT_POLICY="${ROLLOUT_POLICY:-}"
 BENCHMARK_ROLLOUT_POLICIES="${BENCHMARK_ROLLOUT_POLICIES:-false}"
+ROLLOUT_LENGTH_PROFILE="${ROLLOUT_LENGTH_PROFILE:-natural}"
 ROLLOUT_TEMPERATURE="${ROLLOUT_TEMPERATURE:-1.0}"
 ROLLOUT_TOP_P="${ROLLOUT_TOP_P:-1.0}"
 ROLLOUT_TOP_K="${ROLLOUT_TOP_K:--1}"
@@ -124,6 +125,10 @@ for value in "${MODEL_TAG}" "${RUN_KIND}" "${RUN_TAG}"; do
         exit 2
     fi
 done
+case "${ROLLOUT_LENGTH_PROFILE}" in
+    natural|controlled_low|controlled_medium|controlled_high) ;;
+    *) echo "Unknown rollout length profile: ${ROLLOUT_LENGTH_PROFILE}" >&2; exit 2 ;;
+esac
 
 MAX_MODEL_LEN=$((MAX_PROMPT_LENGTH + MAX_RESPONSE_LENGTH))
 TOTAL_TRAJECTORIES=$((TRAIN_BATCH_SIZE * ROLLOUT_N))
@@ -168,6 +173,7 @@ echo "MODEL_PATH=${MODEL_PATH}"
 echo "WORKLOAD=${TRAIN_BATCH_SIZE} prompts x ${ROLLOUT_N} responses = ${TOTAL_TRAJECTORIES} trajectories/step"
 echo "CONTEXT=${MAX_PROMPT_LENGTH} prompt + ${MAX_RESPONSE_LENGTH} response = ${MAX_MODEL_LEN} max tokens"
 echo "SYSTEM=${N_GPUS} GPUs, tensor_parallel=${TENSOR_PARALLEL_SIZE}, actor_lr=${ACTOR_LR}"
+echo "ROLLOUT_LENGTH_PROFILE=${ROLLOUT_LENGTH_PROFILE}"
 echo "OBSERVABILITY=validate_before=${VALIDATE_BEFORE}, test_freq=${TEST_FREQ}, save_freq=${SAVE_FREQ}, dump_rollouts=${DUMP_ROLLOUTS}"
 
 nvidia-smi
@@ -227,6 +233,7 @@ TRAIN_CMD=(
     actor_rollout_ref.rollout.enable_chunked_prefill=False
     +actor_rollout_ref.rollout.enable_prefix_caching=False
     "+actor_rollout_ref.rollout.seed=${ROLLOUT_SEED}"
+    "+actor_rollout_ref.rollout.length_profile=${ROLLOUT_LENGTH_PROFILE}"
     "actor_rollout_ref.rollout.val_kwargs.do_sample=${VAL_DO_SAMPLE}"
     "actor_rollout_ref.rollout.val_kwargs.temperature=${VAL_TEMPERATURE}"
     "actor_rollout_ref.rollout.val_kwargs.top_p=${VAL_TOP_P}"

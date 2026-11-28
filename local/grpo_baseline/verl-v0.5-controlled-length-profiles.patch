@@ -1,0 +1,87 @@
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py b/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
+index eec8c52..4e0dcce 100644
+--- a/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py
+@@ -56,6 +56,12 @@ from verl.utils.profiler import GPUMemoryLogger
+ from verl.utils.torch_functional import get_response_mask, pad_2d_list_to_length
+ from verl.workers.rollout.base import BaseRollout
+ 
++CONTROLLED_LENGTH_PROFILES = {
++    "controlled_low": (224, 256, 288),
++    "controlled_medium": (128, 256, 384),
++    "controlled_high": (32, 256, 512),
++}
++
+ logger = logging.getLogger(__file__)
+ logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
+ 
+@@ -204,6 +210,16 @@ class vLLMRollout(BaseRollout):
+         kwargs["n"] = 1  # already repeat in ray_trainer
+         print(f"kwargs: {kwargs}")
+         self.sampling_params = SamplingParams(**kwargs)
++        self.length_profile = config.get("length_profile", "natural")
++        if self.length_profile not in {"natural", *CONTROLLED_LENGTH_PROFILES}:
++            raise ValueError(f"Unknown rollout length profile: {self.length_profile}")
++        if self.length_profile != "natural":
++            budgets = CONTROLLED_LENGTH_PROFILES[self.length_profile]
++            if max(budgets) > config.response_length:
++                raise ValueError(
++                    f"Length profile {self.length_profile} requires response length {max(budgets)}"
++                )
++        print(f"length_profile: {self.length_profile}")
+ 
+         self.pad_token_id = tokenizer.pad_token_id
+ 
+@@ -286,6 +302,14 @@ class vLLMRollout(BaseRollout):
+                     f"prompt_token_ids must be a list or numpy array, got {type(input_data['prompt_token_ids'])}"
+                 )
+ 
++        controlled_max_tokens = None
++        if self.length_profile != "natural":
++            profile = CONTROLLED_LENGTH_PROFILES[self.length_profile]
++            controlled_max_tokens = [
++                profile[(len(input_data["prompt_token_ids"]) // 16) % len(profile)]
++                for input_data in vllm_inputs
++            ]
++
+         do_sample = prompts.meta_info.get("do_sample", True)
+         is_validate = prompts.meta_info.get("validate", False)
+         if not do_sample:
+@@ -319,12 +343,16 @@ class vLLMRollout(BaseRollout):
+         with self.update_sampling_params(**kwargs):
+             request_seeds = non_tensor_batch.pop("rollout_request_seed", None)
+             sampling_params = self.sampling_params
+-            if request_seeds is not None:
++            if request_seeds is not None or controlled_max_tokens is not None:
+                 started_at = perf_counter()
+                 sampling_params = []
+-                for seed in request_seeds:
++                for index in range(batch_size):
+                     params = self.sampling_params.clone()
+-                    params.seed = int(seed)
++                    if request_seeds is not None:
++                        params.seed = int(request_seeds[index])
++                    if controlled_max_tokens is not None:
++                        params.max_tokens = int(controlled_max_tokens[index])
++                        params.ignore_eos = True
+                     params.__dict__.pop("sampling_type", None)
+                     sampling_params.append(params)
+             outputs = self.inference_engine.generate(
+@@ -376,9 +404,14 @@ class vLLMRollout(BaseRollout):
+         # position_ids:   [0,0,0,0,0,1,2,3, | 4,5,6,7,8,9,10,11]
+         response_position_ids = position_ids[..., -1:] + delta_position_id
+         position_ids = torch.cat([position_ids, response_position_ids], dim=-1)
+-        response_attention_mask = get_response_mask(
+-            response_id=response, eos_token=eos_token_id, dtype=attention_mask.dtype
+-        )
++        if controlled_max_tokens is None:
++            response_attention_mask = get_response_mask(
++                response_id=response, eos_token=eos_token_id, dtype=attention_mask.dtype
++            )
++        else:
++            token_positions = torch.arange(response_length, device=response.device).unsqueeze(0)
++            response_budgets = torch.tensor(controlled_max_tokens, device=response.device).unsqueeze(1)
++            response_attention_mask = (token_positions < response_budgets).to(attention_mask.dtype)
+         attention_mask = torch.cat((attention_mask, response_attention_mask), dim=-1)
+ 
+         # all the tp ranks should contain the same data here. data in all ranks are valid
