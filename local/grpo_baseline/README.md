@@ -27,6 +27,7 @@ git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/ve
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-rollout-scheduler.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-scheduler-optimization.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-controlled-length-profiles.patch
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-dynamic-rollout-queue.patch
 cp local/grpo_baseline/rollout_scheduling.py "$VERL_V100_SOURCE/verl/utils/rollout_scheduling.py"
 uv --no-config venv --python 3.12 "$VERL_V100_ENV"
 uv --no-config pip install --python "$VERL_V100_ENV/bin/python" \
@@ -223,6 +224,31 @@ The analyzer requires the complete eight-run matrix, validates every realized
 response budget and assignment, and checks prompt identity across profiles and
 worker counts. It reports paired scheduler effects, matched two-versus-four-GPU
 scaling, full-process GPU profiles, and updated proposal coverage.
+
+### Prototype synchronous dynamic queue dispatch
+
+The dynamic prototype keeps the FSDP/vLLM rollout model resident while four GPU
+workers pull three-request GRPO prompt groups from a shared Ray queue. Jobs use
+past-only response history for longest-estimated-first admission, and outputs
+are restored by request ID. The benchmark alternates round-robin and dynamic
+execution on identical prompts and exact high-variance response budgets.
+
+```bash
+for seed in 0 1; do
+    bash local/grpo_baseline/run_aws_scheduler_dynamic.sh "$seed" 30 3
+done
+
+python3 local/grpo_baseline/analyze_dynamic_queue.py \
+    --storage-dir outputs/grpo-aws \
+    --phase3-dir outputs/grpo-aws/results/phase3-controlled \
+    --output-dir outputs/grpo-aws/results/dynamic-queue
+```
+
+This synchronous design is an experimental NO-GO branch, not the default
+scheduler. Each queue pull invokes a separate `LLM.generate`, so smaller batches
+lose continuous-batching efficiency. The experiment isolates why efficient
+work stealing needs request-level admission through veRL's asynchronous rollout
+engine rather than repeated synchronous microbatches.
 
 ## Submit
 

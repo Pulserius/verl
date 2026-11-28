@@ -45,6 +45,8 @@ TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-25}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-0}"
 ROLLOUT_POLICY="${ROLLOUT_POLICY:-}"
 BENCHMARK_ROLLOUT_POLICIES="${BENCHMARK_ROLLOUT_POLICIES:-false}"
+BENCHMARK_DYNAMIC_QUEUE="${BENCHMARK_DYNAMIC_QUEUE:-false}"
+DYNAMIC_QUEUE_GROUP_SIZE="${DYNAMIC_QUEUE_GROUP_SIZE:-${ROLLOUT_N}}"
 ROLLOUT_LENGTH_PROFILE="${ROLLOUT_LENGTH_PROFILE:-natural}"
 ROLLOUT_TEMPERATURE="${ROLLOUT_TEMPERATURE:-1.0}"
 ROLLOUT_TOP_P="${ROLLOUT_TOP_P:-1.0}"
@@ -79,6 +81,7 @@ for value in \
     "${MAX_NUM_SEQS}" \
     "${TOTAL_TRAINING_STEPS}" \
     "${ROLLOUT_SEED}" \
+    "${DYNAMIC_QUEUE_GROUP_SIZE}" \
     "${N_GPUS}" \
     "${TENSOR_PARALLEL_SIZE}"; do
     if [[ ! "${value}" =~ ^[0-9]+$ ]]; then
@@ -133,8 +136,8 @@ esac
 MAX_MODEL_LEN=$((MAX_PROMPT_LENGTH + MAX_RESPONSE_LENGTH))
 TOTAL_TRAJECTORIES=$((TRAIN_BATCH_SIZE * ROLLOUT_N))
 
-if (( MAX_PROMPT_LENGTH == 0 || MAX_RESPONSE_LENGTH == 0 || TRAIN_BATCH_SIZE == 0 || ROLLOUT_N == 0 )); then
-    echo "Prompt/response lengths, batch size, and rollout count must be positive." >&2
+if (( MAX_PROMPT_LENGTH == 0 || MAX_RESPONSE_LENGTH == 0 || TRAIN_BATCH_SIZE == 0 || ROLLOUT_N == 0 || DYNAMIC_QUEUE_GROUP_SIZE == 0 )); then
+    echo "Prompt/response lengths, batch size, rollout count, and dynamic queue group size must be positive." >&2
     exit 2
 fi
 if (( PPO_MICRO_BATCH_SIZE == 0 || PPO_MINI_BATCH_SIZE % PPO_MICRO_BATCH_SIZE != 0 )); then
@@ -267,7 +270,7 @@ fi
 
 if [[ -n "${ROLLOUT_POLICY}" ]]; then
     case "${ROLLOUT_POLICY}" in
-        static|round_robin|history|tail) TRAIN_CMD+=("+trainer.rollout_policy=${ROLLOUT_POLICY}") ;;
+        static|round_robin|history|tail|dynamic) TRAIN_CMD+=("+trainer.rollout_policy=${ROLLOUT_POLICY}") ;;
         *) echo "Unknown rollout policy: ${ROLLOUT_POLICY}" >&2; exit 2 ;;
     esac
 fi
@@ -277,5 +280,23 @@ case "${BENCHMARK_ROLLOUT_POLICIES}" in
     false) ;;
     *) echo "BENCHMARK_ROLLOUT_POLICIES must be true or false" >&2; exit 2 ;;
 esac
+
+case "${BENCHMARK_DYNAMIC_QUEUE}" in
+    true)
+        TRAIN_CMD+=("+trainer.benchmark_dynamic_queue=true")
+        TRAIN_CMD+=("+trainer.dynamic_queue_group_size=${DYNAMIC_QUEUE_GROUP_SIZE}")
+        ;;
+    false)
+        if [[ "${ROLLOUT_POLICY}" == dynamic ]]; then
+            TRAIN_CMD+=("+trainer.dynamic_queue_group_size=${DYNAMIC_QUEUE_GROUP_SIZE}")
+        fi
+        ;;
+    *) echo "BENCHMARK_DYNAMIC_QUEUE must be true or false" >&2; exit 2 ;;
+esac
+
+if [[ "${BENCHMARK_ROLLOUT_POLICIES}" == true && "${BENCHMARK_DYNAMIC_QUEUE}" == true ]]; then
+    echo "Static-policy and dynamic-queue comparisons cannot run together." >&2
+    exit 2
+fi
 
 "${TRAIN_CMD[@]}"

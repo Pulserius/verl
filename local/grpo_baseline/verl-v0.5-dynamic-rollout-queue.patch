@@ -1,0 +1,329 @@
+diff --git a/verl/trainer/ppo/ray_trainer.py b/verl/trainer/ppo/ray_trainer.py
+index 7c21f62..581e3e8 100644
+--- a/verl/trainer/ppo/ray_trainer.py
++++ b/verl/trainer/ppo/ray_trainer.py
+@@ -1104,7 +1104,12 @@ class RayPPOTrainer:
+ 
+         rollout_policy = self.config.trainer.get("rollout_policy")
+         benchmark_policies = self.config.trainer.get("benchmark_rollout_policies", False)
+-        if benchmark_policies and (rollout_policy != "round_robin" or self.config.actor_rollout_ref.actor.optim.lr != 0):
++        benchmark_dynamic_queue = self.config.trainer.get("benchmark_dynamic_queue", False)
++        if benchmark_policies and benchmark_dynamic_queue:
++            raise ValueError("Static-policy and dynamic-queue comparisons cannot run together")
++        if (benchmark_policies or benchmark_dynamic_queue) and (
++            rollout_policy != "round_robin" or self.config.actor_rollout_ref.actor.optim.lr != 0
++        ):
+             raise ValueError("Rollout policy comparisons require round-robin as the training policy and frozen weights")
+         rollout_dispatch = None
+         comparison_dispatchers = {}
+@@ -1119,15 +1124,24 @@ class RayPPOTrainer:
+                 or self.config.actor_rollout_ref.actor.strategy not in {"fsdp", "fsdp2"}
+             ):
+                 raise ValueError("Rollout scheduling requires single-node synchronous vLLM GRPO with FSDP and TP=1")
++            dynamic_group_size = self.config.trainer.get("dynamic_queue_group_size", rollout_config.n)
+             rollout_dispatch = RolloutDispatch(
+-                rollout_policy, self.actor_rollout_wg.world_size, rollout_config.get("seed", 0)
++                rollout_policy,
++                self.actor_rollout_wg.world_size,
++                rollout_config.get("seed", 0),
++                dynamic_group_size,
+             )
+             if benchmark_policies:
+                 comparison_dispatchers["round_robin"] = rollout_dispatch
+                 for policy in ("history", "tail"):
+                     comparison_dispatchers[policy] = RolloutDispatch(
+-                        policy, rollout_dispatch.workers, rollout_dispatch.seed
++                        policy, rollout_dispatch.workers, rollout_dispatch.seed, dynamic_group_size
+                     )
++            elif benchmark_dynamic_queue:
++                comparison_dispatchers["round_robin"] = rollout_dispatch
++                comparison_dispatchers["dynamic"] = RolloutDispatch(
++                    "dynamic", rollout_dispatch.workers, rollout_dispatch.seed, dynamic_group_size
++                )
+ 
+         # load checkpoint before doing anything
+         self._load_checkpoint()
+@@ -1201,10 +1215,18 @@ class RayPPOTrainer:
+                                 gen_batch,
+                                 self.actor_rollout_wg.generate_sequences,
+                                 self.global_steps,
++                                self.actor_rollout_wg.generate_sequences_dynamic
++                                if "dynamic" in comparison_dispatchers
++                                else None,
+                             )
+                         elif rollout_dispatch is not None:
+                             gen_batch_output, rollout_record = rollout_dispatch.generate(
+-                                gen_batch, self.actor_rollout_wg.generate_sequences, self.global_steps
++                                gen_batch,
++                                self.actor_rollout_wg.generate_sequences,
++                                self.global_steps,
++                                self.actor_rollout_wg.generate_sequences_dynamic
++                                if rollout_policy == "dynamic"
++                                else None,
+                             )
+                             rollout_records = [rollout_record]
+                         elif not self.async_rollout_mode:
+diff --git a/verl/trainer/ppo/rollout_dispatch.py b/verl/trainer/ppo/rollout_dispatch.py
+index 4de4c57..e57a813 100644
+--- a/verl/trainer/ppo/rollout_dispatch.py
++++ b/verl/trainer/ppo/rollout_dispatch.py
+@@ -6,29 +6,59 @@ from itertools import permutations
+ from time import perf_counter
+ 
+ import numpy as np
++import ray
+ import torch
+ 
+ from verl import DataProto
+ from verl.utils.rollout_scheduling import ResponseLengthHistory, assign_by_cost
+ 
+ COMPARISON_ORDERS = tuple(permutations(("round_robin", "history", "tail")))
++DYNAMIC_COMPARISON_ORDERS = tuple(permutations(("round_robin", "dynamic")))
++
++
++@ray.remote(num_cpus=0)
++class DynamicRolloutQueue:
++    """Serve prompt-group jobs to whichever rollout worker becomes idle first."""
++
++    def __init__(self):
++        self.jobs = []
++        self.cursor = 0
++
++    def reset(self, jobs: list[tuple[int, DataProto]]) -> None:
++        if self.cursor != len(self.jobs):
++            raise RuntimeError("Cannot reset a dynamic rollout queue before it is drained")
++        self.jobs = jobs
++        self.cursor = 0
++
++    def pop(self) -> tuple[int, DataProto] | None:
++        if self.cursor == len(self.jobs):
++            return None
++        job = self.jobs[self.cursor]
++        self.cursor += 1
++        return job
+ 
+ 
+ class RolloutDispatch:
+     """Integrate equal-count assignment with veRL's contiguous worker dispatch."""
+ 
+-    def __init__(self, policy: str, workers: int, seed: int):
+-        if policy not in {"static", "round_robin", "history", "tail"}:
++    def __init__(self, policy: str, workers: int, seed: int, dynamic_group_size: int = 1):
++        if policy not in {"static", "round_robin", "history", "tail", "dynamic"}:
+             raise ValueError(f"Unknown rollout policy {policy!r}")
++        if dynamic_group_size < 1:
++            raise ValueError("dynamic_group_size must be positive")
+         self.policy = policy
+         self.workers = workers
+         self.seed = seed
++        self.dynamic_group_size = dynamic_group_size
+         self.history = ResponseLengthHistory()
++        self.dynamic_queue = DynamicRolloutQueue.remote() if policy == "dynamic" else None
+ 
+     def _partition(self, prompt_lengths: list[int]) -> list[list[int]]:
+         count = len(prompt_lengths)
+         if count == 0 or count % self.workers:
+             raise ValueError("Rollout batches must split evenly across workers")
++        if self.policy == "dynamic":
++            raise RuntimeError("Dynamic rollout jobs are assigned at execution time")
+         chunk_size = count // self.workers
+         if self.policy == "static":
+             return [list(range(start, start + chunk_size)) for start in range(0, count, chunk_size)]
+@@ -38,9 +68,105 @@ class RolloutDispatch:
+         estimates = [tokens + response for tokens, response in zip(prompt_lengths, responses, strict=True)]
+         return assign_by_cost(estimates, self.workers, response_estimates=responses if self.policy == "tail" else None)
+ 
++    def _generate_dynamic(
++        self,
++        batch: DataProto,
++        generate_sequences: Callable[[list[object]], list[DataProto]],
++        step: int,
++    ) -> tuple[DataProto, dict]:
++        started_at = perf_counter()
++        prompt_lengths = batch.batch["attention_mask"].sum(dim=-1).tolist()
++        response_estimates = [self.history.predict(tokens) for tokens in prompt_lengths]
++        cost_estimates = [
++            prompt + response
++            for prompt, response in zip(prompt_lengths, response_estimates, strict=True)
++        ]
++        queue_order = sorted(range(len(batch)), key=cost_estimates.__getitem__, reverse=True)
++        groups = [
++            queue_order[start : start + self.dynamic_group_size]
++            for start in range(0, len(queue_order), self.dynamic_group_size)
++        ]
++        if len(groups) < self.workers:
++            raise ValueError("Dynamic rollout queue needs at least one prompt group per worker")
++
++        rng = np.random.default_rng([self.seed, step])
++        seeds = rng.integers(0, 2**63 - 1, size=len(batch))
++        jobs = []
++        for job_index, group in enumerate(groups):
++            indices = np.array(group, dtype=np.int64)
++            job = batch.select_idxs(indices)
++            job.non_tensor_batch["rollout_request_index"] = indices.astype(object)
++            job.non_tensor_batch["rollout_request_seed"] = seeds[indices].astype(object)
++            jobs.append((job_index, job))
++        ray.get(self.dynamic_queue.reset.remote(jobs))
++        dispatched_at = perf_counter()
++
++        worker_outputs = generate_sequences([self.dynamic_queue] * self.workers)
++        received_at = perf_counter()
++        if len(worker_outputs) != self.workers:
++            raise RuntimeError("Dynamic rollout did not return one output per worker")
++        output = DataProto.concat(worker_outputs)
++        indices = output.non_tensor_batch.pop("rollout_request_index").astype(np.int64)
++        worker_ranks = output.non_tensor_batch.pop("rollout_worker_rank").astype(np.int64)
++        job_indices = output.non_tensor_batch.pop("rollout_job_index").astype(np.int64)
++        worker_started = output.non_tensor_batch.pop("rollout_worker_started_at")
++        worker_finished = output.non_tensor_batch.pop("rollout_worker_finished_at")
++        if sorted(indices.tolist()) != list(range(len(batch))):
++            raise RuntimeError("Dynamic rollout workers did not return every request exactly once")
++
++        partitions = [[] for _ in range(self.workers)]
++        worker_jobs = [set() for _ in range(self.workers)]
++        worker_generation = []
++        worker_finish = []
++        for index, worker, job_index in zip(indices, worker_ranks, job_indices, strict=True):
++            partitions[int(worker)].append(int(index))
++            worker_jobs[int(worker)].add(int(job_index))
++        for worker in range(self.workers):
++            positions = np.flatnonzero(worker_ranks == worker)
++            if not len(positions):
++                raise RuntimeError(f"Dynamic rollout worker {worker} received no jobs")
++            starts = [float(worker_started[position]) for position in positions]
++            finishes = [float(worker_finished[position]) for position in positions]
++            worker_generation.append(max(finishes) - min(starts))
++            worker_finish.append(max(finishes) - dispatched_at)
++
++        output.reorder(torch.from_numpy(np.argsort(indices)))
++        if not torch.equal(output.batch["prompts"], batch.batch["input_ids"]):
++            raise RuntimeError("Dynamic rollout outputs did not match the original prompt order")
++        responses = output.batch["responses"]
++        response_lengths = output.batch["attention_mask"][:, -responses.shape[1] :].sum(dim=-1).tolist()
++        self.history.observe(prompt_lengths, response_lengths)
++        schedule_s = dispatched_at - started_at + perf_counter() - received_at
++        record = {
++            "policy": self.policy,
++            "seed": self.seed,
++            "step": step,
++            "assignment": partitions,
++            "queue_groups": groups,
++            "worker_job_count": [len(jobs) for jobs in worker_jobs],
++            "dynamic_group_size": self.dynamic_group_size,
++            "prompt_sha256": sha256(batch.batch["input_ids"].numpy().tobytes()).hexdigest(),
++            "response_sha256": sha256(responses.numpy().tobytes()).hexdigest(),
++            "prompt_lengths": prompt_lengths,
++            "response_lengths": response_lengths,
++            "worker_response_tokens": [sum(response_lengths[index] for index in group) for group in partitions],
++            "worker_generation_s": worker_generation,
++            "worker_finish_s": worker_finish,
++            "schedule_s": schedule_s,
++        }
++        return output, record
++
+     def generate(
+-        self, batch: DataProto, generate_sequences: Callable[[DataProto], DataProto], step: int
++        self,
++        batch: DataProto,
++        generate_sequences: Callable[[DataProto], DataProto],
++        step: int,
++        dynamic_generate_sequences: Callable[[list[object]], list[DataProto]] | None = None,
+     ) -> tuple[DataProto, dict]:
++        if self.policy == "dynamic":
++            if dynamic_generate_sequences is None:
++                raise ValueError("Dynamic rollout policy requires the queue worker method")
++            return self._generate_dynamic(batch, dynamic_generate_sequences, step)
+         started_at = perf_counter()
+         prompt_lengths = batch.batch["attention_mask"].sum(dim=-1).tolist()
+         partitions = self._partition(prompt_lengths)
+@@ -95,15 +221,26 @@ class RolloutDispatch:
+ 
+ 
+ def compare_rollouts(
+-    dispatchers: dict[str, RolloutDispatch], batch: DataProto, generate: Callable[[DataProto], DataProto], step: int
++    dispatchers: dict[str, RolloutDispatch],
++    batch: DataProto,
++    generate: Callable[[DataProto], DataProto],
++    step: int,
++    dynamic_generate: Callable[[list[object]], list[DataProto]] | None = None,
+ ) -> tuple[DataProto, list[dict]]:
+     """Time each policy on the same frozen step and return round-robin's training data."""
+-    order = COMPARISON_ORDERS[(step - 1) % len(COMPARISON_ORDERS)]
++    policies = tuple(dispatchers)
++    if policies == ("round_robin", "history", "tail"):
++        orders = COMPARISON_ORDERS
++    elif policies == ("round_robin", "dynamic"):
++        orders = DYNAMIC_COMPARISON_ORDERS
++    else:
++        raise ValueError(f"Unsupported rollout comparison set: {policies}")
++    order = orders[(step - 1) % len(orders)]
+     records = []
+     training_output = None
+     for position, policy in enumerate(order, start=1):
+         start = perf_counter()
+-        output, record = dispatchers[policy].generate(batch, generate, step)
++        output, record = dispatchers[policy].generate(batch, generate, step, dynamic_generate)
+         record["generation_s"] = perf_counter() - start
+         record["order"] = position
+         records.append(record)
+diff --git a/verl/workers/fsdp_workers.py b/verl/workers/fsdp_workers.py
+index 23da525..8b71ebf 100644
+--- a/verl/workers/fsdp_workers.py
++++ b/verl/workers/fsdp_workers.py
+@@ -757,6 +757,56 @@ class ActorRolloutRefWorker(Worker, DistProfilerExtension):
+         get_torch_device().empty_cache()
+         return output
+ 
++    @register(dispatch_mode=Dispatch.DP_COMPUTE)
++    @DistProfiler.annotate(color="red", role="rollout_generate_dynamic")
++    def generate_sequences_dynamic(self, queue):
++        """Pull prompt groups from a shared queue while the rollout model stays resident."""
++        import numpy as np
++        import ray
++
++        assert self._is_rollout
++        meta_info = {
++            "eos_token_id": self.generation_config.eos_token_id
++            if self.generation_config is not None
++            else self.tokenizer.eos_token_id,
++            "pad_token_id": self.generation_config.pad_token_id
++            if self.generation_config is not None
++            else self.tokenizer.pad_token_id,
++        }
++        outputs = []
++        timing_generate = {}
++        with self.rollout_sharding_manager:
++            log_gpu_memory_usage("After entering dynamic rollout sharding manager", logger=logger)
++            with simple_timer("generate_sequences", timing_generate):
++                while True:
++                    job = ray.get(queue.pop.remote())
++                    if job is None:
++                        break
++                    job_index, prompts = job
++                    prompts = prompts.to(get_device_id())
++                    prompts.meta_info.update(meta_info)
++                    prompts = self.rollout_sharding_manager.preprocess_data(prompts)
++                    output = self.rollout.generate_sequences(prompts=prompts)
++                    output = self.rollout_sharding_manager.postprocess_data(output)
++                    output.non_tensor_batch["rollout_worker_rank"] = np.full(
++                        len(output), self.rank, dtype=object
++                    )
++                    output.non_tensor_batch["rollout_job_index"] = np.full(
++                        len(output), job_index, dtype=object
++                    )
++                    outputs.append(output.to("cpu"))
++
++            log_gpu_memory_usage("After dynamic rollout generation", logger=logger)
++
++        if not outputs:
++            raise RuntimeError(f"Dynamic rollout worker {self.rank} received no prompt groups")
++        timing_generate.update(self.rollout_sharding_manager.timing)
++        timing_generate = reduce_timing(timing_generate)
++        output = DataProto.concat(outputs)
++        output.meta_info["timing"] = timing_generate
++        get_torch_device().empty_cache()
++        return output
++
+     @register(dispatch_mode=Dispatch.DP_COMPUTE_PROTO)
+     @DistProfiler.annotate(color="blue", role="actor_compute_log_prob")
+     def compute_log_prob(self, data: DataProto):
