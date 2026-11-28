@@ -44,9 +44,10 @@ support seven conclusions:
 
 Code and evidence through asynchronous Stage C are preserved locally. Raw
 console logs, one-second GPU traces, result tables, decision records,
-manifests, and the earlier handoff ZIPs are tracked. The cached Python
-environment, model weights, prepared dataset, and disposable patched source
-tree are intentionally not committed.
+manifests, and the earlier handoff ZIPs are tracked. A final convenience commit
+also preserves the prepared GSM8K data and clean patched v0.5 source tree. The
+cached Python environment, model weights, download caches, and generated
+runtime metadata remain intentionally excluded.
 
 ## 2. System being changed
 
@@ -258,9 +259,16 @@ The principal patched runtime locations are:
 - `outputs/grpo-aws/results/*.zip`: exact offline handoff archives. They
   intentionally duplicate selected files.
 - `outputs/grpo-aws/packages.txt`: installed Python versions.
+- `outputs/grpo-aws/PREPARED_ASSETS.md`: provenance and integrity information
+  for the committed GSM8K Parquet files and clean patched v0.5 source tree.
+- `outputs/grpo-aws/data/gsm8k/`: prepared train/test Parquet inputs.
+- `outputs/grpo-aws/source/verl-v0.5.0/`: clean convenience snapshot matching
+  the documented six-patch reconstruction; generated runtime junk is excluded.
 
-The ignored `env/`, `bin/`, `cache/`, `models/`, `data/`, and `source/`
-directories are reproducible or downloaded state, not unique evidence.
+The ignored `env/`, `bin/`, `cache/`, and `models/` directories are
+reproducible or downloaded state, not unique evidence. `data/` and `source/`
+remain covered by the broad output ignore rule, but their reviewed clean files
+are explicitly force-tracked for final recovery convenience.
 
 ## 4. Reconstructing the tested runtime
 
@@ -279,6 +287,10 @@ Follow the `Prepare a fresh environment` section of the runbook. In summary:
 4. Install the editable extracted source with `constraints-v100.txt`.
 5. Download the pinned model revision and prepare GSM8K.
 6. Run the one- or two-GPU smoke before any long experiment.
+
+The committed prepared data and patched source can be reused directly, but the
+steps above remain the authoritative way to verify or rebuild them on a new
+machine. See `outputs/grpo-aws/PREPARED_ASSETS.md` for their exact provenance.
 
 The asynchronous T4 path additionally needs a system C compiler and the
 matching CPython headers for Triton's CUDA helper JIT:
