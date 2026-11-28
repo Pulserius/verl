@@ -1,0 +1,19 @@
+section,requirement,status,evidence,limitation
+6.1 Workloads,GSM8K reasoning workload,complete,two- and four-GPU live GRPO runs,Qwen2.5-0.5B-Instruct only
+6.1 Workloads,"controlled low, medium, and high response variance",complete,"paired live low-, medium-, and high-spread controlled token-budget profiles",synthetic budgets are tied to prompt-length buckets and ignore EOS
+6.1 Workloads,long-context workload,missing,none,512-token response cap and T4 memory
+6.2 Baselines,static and default veRL dispatch,complete,static live runs,assignment-equivalent wrapper adds instrumentation and per-request seeds
+6.2 Baselines,random assignment,partial,random equal-count CPU trace replay,no live random-policy run
+6.2 Baselines,token-based dynamic batching,partial,live request-level predicted-outstanding-time admission into four continuously batching async vLLM servers,no explicit global token-budget batch constructor or KV-cache pressure signal
+6.2 Baselines,asynchronous veRL rollout,complete,live four-server veRL async rollout with least-request and pressure-aware routing,"single node, one model size, and one controlled workload"
+6.3 Metrics,rollout tokens and trajectories per second,complete,policy-metrics.csv,four-GPU experiment uses frozen weights
+6.3 Metrics,end-to-end training throughput and iteration latency,partial,two-GPU step time and trajectories per second,four-GPU comparison step includes three rollouts
+6.3 Metrics,GPU utilization,partial,gpu-profile-metrics.csv,one-second full-process samples cannot isolate rollout from actor work
+6.3 Metrics,worker completion-time coefficient of variation,complete,policy-metrics.csv and policy-step-metrics.csv,descriptive measurements from two workload shapes
+6.3 Metrics,peak GPU memory and KV-cache utilization,partial,nvidia-smi peak memory in gpu-profile-metrics.csv,KV-cache occupancy is not instrumented
+6.3 Metrics,time-to-target reward and learning behavior,missing,short reward checks only,scheduler comparisons freeze actor weights
+6.4 Ablations,workload prediction and scheduling policy,complete,live round-robin/history/tail plus causal predictor and oracle replay tables; live feedback-calibrated async predicted-work routing,two independent live seeds; async evaluation uses controlled high variance
+6.4 Ablations,token budget,partial,offline adaptive token-budget and bounded-count replay,variable request counts remain outside live latency-model support
+6.4 Ablations,number of rollout workers,complete,request-identical two- versus four-GPU live comparison,single node and one model size
+6.4 Ablations,prompt and response variance,complete,paired exact-length profile ablation with per-request distributions,prompt distribution is held fixed rather than independently varied
+6.4 Ablations,rollout-to-training GPU ratio and sync versus async,partial,both synchronous and asynchronous four-GPU prototypes measured,not a request-identical direct sync-versus-async speed comparison

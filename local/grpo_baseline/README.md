@@ -297,6 +297,36 @@ The validated Stage B smoke and exact CSVs are under
 evaluation, use eight steps per policy and reverse policy launch order across
 the two seeds; the analyzer excludes steps 1--2 as warmup.
 
+```bash
+# Seed 0: baseline first.
+bash local/grpo_baseline/run_aws_async_routing.sh least_requests 0 8
+bash local/grpo_baseline/run_aws_async_routing.sh predicted_work 0 8
+
+# Seed 1: reverse the process launch order.
+bash local/grpo_baseline/run_aws_async_routing.sh predicted_work 1 8
+bash local/grpo_baseline/run_aws_async_routing.sh least_requests 1 8
+
+uv --no-config run --no-project --python outputs/grpo-aws/env/bin/python \
+    local/grpo_baseline/analyze_async_routing.py \
+    --storage-dir outputs/grpo-aws \
+    --phase3-dir outputs/grpo-aws/results/phase3-controlled \
+    --output-dir outputs/grpo-aws/results/async-routing-stage-c
+```
+
+The analyzer requires the complete four-run matrix and checks all 32 traces,
+paired prompt/ID/seed/budget/length identity, canonical output order, released
+pressure state, the reversed profile timestamps, and eight rollout dumps per
+run. The measured result is a default-policy NO-GO: predicted-work reduced
+server token-load CV by about 70% and finish gap by 0.693 s, but generation
+changed by +0.16% and the slowest server by +0.011 s. See
+`outputs/grpo-aws/results/async-routing-stage-c/decision.md` for the launch-
+order split and claim limitations.
+
+The portable Stage A--C handoff is
+`outputs/grpo-aws/results/group19-async-routing-prototype.zip`; verify it with
+the adjacent `.zip.sha256` file. The archive deliberately excludes the Python
+environment, caches, model, dataset, and ignored patched runtime tree.
+
 ## Submit
 
 Submit the one-hour L40S smoke test:
