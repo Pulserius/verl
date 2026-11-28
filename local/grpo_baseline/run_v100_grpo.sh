@@ -43,6 +43,8 @@ MAX_NUM_BATCHED_TOKENS="${MAX_NUM_BATCHED_TOKENS:-4096}"
 MAX_NUM_SEQS="${MAX_NUM_SEQS:-32}"
 TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-25}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-0}"
+ROLLOUT_MODE="${ROLLOUT_MODE:-sync}"
+ASYNC_AGENT_WORKERS="${ASYNC_AGENT_WORKERS:-8}"
 ROLLOUT_POLICY="${ROLLOUT_POLICY:-}"
 BENCHMARK_ROLLOUT_POLICIES="${BENCHMARK_ROLLOUT_POLICIES:-false}"
 BENCHMARK_DYNAMIC_QUEUE="${BENCHMARK_DYNAMIC_QUEUE:-false}"
@@ -81,6 +83,7 @@ for value in \
     "${MAX_NUM_SEQS}" \
     "${TOTAL_TRAINING_STEPS}" \
     "${ROLLOUT_SEED}" \
+    "${ASYNC_AGENT_WORKERS}" \
     "${DYNAMIC_QUEUE_GROUP_SIZE}" \
     "${N_GPUS}" \
     "${TENSOR_PARALLEL_SIZE}"; do
@@ -132,6 +135,19 @@ case "${ROLLOUT_LENGTH_PROFILE}" in
     natural|controlled_low|controlled_medium|controlled_high) ;;
     *) echo "Unknown rollout length profile: ${ROLLOUT_LENGTH_PROFILE}" >&2; exit 2 ;;
 esac
+case "${ROLLOUT_MODE}" in
+    sync|async) ;;
+    *) echo "Unknown rollout mode: ${ROLLOUT_MODE}" >&2; exit 2 ;;
+esac
+
+if [[ "${ROLLOUT_MODE}" == async && "${VLLM_USE_V1:-}" != 1 ]]; then
+    echo "Async vLLM rollout requires VLLM_USE_V1=1; current value: ${VLLM_USE_V1:-unset}" >&2
+    exit 2
+fi
+if [[ "${ROLLOUT_MODE}" == async ]] && { [[ -n "${ROLLOUT_POLICY}" ]] || [[ "${BENCHMARK_ROLLOUT_POLICIES}" == true ]] || [[ "${BENCHMARK_DYNAMIC_QUEUE}" == true ]]; }; then
+    echo "The existing synchronous scheduler hooks cannot be combined with async rollout mode." >&2
+    exit 2
+fi
 
 MAX_MODEL_LEN=$((MAX_PROMPT_LENGTH + MAX_RESPONSE_LENGTH))
 TOTAL_TRAJECTORIES=$((TRAIN_BATCH_SIZE * ROLLOUT_N))
@@ -176,6 +192,7 @@ echo "MODEL_PATH=${MODEL_PATH}"
 echo "WORKLOAD=${TRAIN_BATCH_SIZE} prompts x ${ROLLOUT_N} responses = ${TOTAL_TRAJECTORIES} trajectories/step"
 echo "CONTEXT=${MAX_PROMPT_LENGTH} prompt + ${MAX_RESPONSE_LENGTH} response = ${MAX_MODEL_LEN} max tokens"
 echo "SYSTEM=${N_GPUS} GPUs, tensor_parallel=${TENSOR_PARALLEL_SIZE}, actor_lr=${ACTOR_LR}"
+echo "ROLLOUT_MODE=${ROLLOUT_MODE}, async_agent_workers=${ASYNC_AGENT_WORKERS}, vllm_v1=${VLLM_USE_V1:-unset}"
 echo "ROLLOUT_LENGTH_PROFILE=${ROLLOUT_LENGTH_PROFILE}"
 echo "OBSERVABILITY=validate_before=${VALIDATE_BEFORE}, test_freq=${TEST_FREQ}, save_freq=${SAVE_FREQ}, dump_rollouts=${DUMP_ROLLOUTS}"
 
@@ -221,6 +238,8 @@ TRAIN_CMD=(
     +actor_rollout_ref.actor.fsdp_config.mixed_precision.reduce_dtype=fp32
     +actor_rollout_ref.actor.fsdp_config.mixed_precision.buffer_dtype=fp32
     actor_rollout_ref.rollout.name=vllm
+    "actor_rollout_ref.rollout.mode=${ROLLOUT_MODE}"
+    "actor_rollout_ref.rollout.agent.num_workers=${ASYNC_AGENT_WORKERS}"
     actor_rollout_ref.rollout.dtype=float16
     "actor_rollout_ref.rollout.temperature=${ROLLOUT_TEMPERATURE}"
     "actor_rollout_ref.rollout.top_p=${ROLLOUT_TOP_P}"
@@ -262,6 +281,10 @@ TRAIN_CMD=(
     trainer.resume_mode=disable
     "trainer.default_local_dir=${VERL_STORAGE}/checkpoints/${RUN_ID}"
 )
+
+if [[ "${ROLLOUT_MODE}" == async ]]; then
+    TRAIN_CMD+=(data.return_raw_chat=True)
+fi
 
 if [[ "${DUMP_ROLLOUTS}" == true ]]; then
     mkdir -p "${ROLLOUT_DIR}"

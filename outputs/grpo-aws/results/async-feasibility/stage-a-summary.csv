@@ -1,0 +1,2 @@
+status,gpus,servers,prompts,responses_per_prompt,logical_requests,agent_workers,global_step,generation_s,step_s,agent_loop_min_s,agent_loop_max_s,total_tokens,response_mean,response_min,response_max,response_clip_ratio,max_allocated_gpu_gib,exit_code
+GO,4,4,8,3,24,8,1,20.033193117,24.490342945,8.705275110,12.023550090,5382,125.375,107,128,0.875,4.426100254,0

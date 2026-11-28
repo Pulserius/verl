@@ -1,6 +1,6 @@
 # Group 19 adaptive rollout scheduling handoff
 
-Last updated: 2026-11-28 (UTC), before the asynchronous rollout prototype.
+Last updated: 2026-11-28 (UTC), after asynchronous prototype Stage A.
 
 This document is the portable project map for a student, reviewer, or a new
 Codex session after the original AWS instance is unavailable. It explains the
@@ -13,7 +13,7 @@ the result directories contain the machine-readable evidence.
 The project studies whether veRL GRPO rollout generation can be accelerated by
 assigning requests to rollout workers using predicted completion work instead
 of the original fixed partition. The implementation and experiments currently
-support four conclusions:
+support five conclusions:
 
 1. A causal, history-based scheduler can greatly reduce imbalance in assigned
    response-token load. Under the controlled high-variance four-GPU workload,
@@ -28,10 +28,14 @@ support four conclusions:
    fragmented each GPU's rollout into separate `LLM.generate` calls. The next
    justified direction is asynchronous request-level admission, which lets
    vLLM retain continuous batching.
+5. The upstream asynchronous path is feasible on the four T4s after selecting
+   the vLLM V1 Triton backend and installing its host compiler dependencies.
+   Four servers returned 24 logical trajectories and completed one GRPO step;
+   this is a compatibility result, not yet a scheduler speed result.
 
-All code through the synchronous dynamic prototype is committed. Raw console
-logs, one-second GPU traces, result tables, decision records, manifests, and
-the handoff ZIPs are tracked as of commit `3782e2da`. The cached Python
+Code and evidence through asynchronous Stage A are committed locally. Raw
+console logs, one-second GPU traces, result tables, decision records,
+manifests, and the earlier handoff ZIPs are tracked. The cached Python
 environment, model weights, prepared dataset, and disposable patched source
 tree are intentionally not committed.
 
@@ -125,9 +129,12 @@ pressure-aware routing.
 
 The prototype target is to compare that least-request baseline with predicted-
 outstanding-work routing. Requests should enter a running vLLM engine without
-closing its current batch. A valid prototype must first prove that the upstream
-async path works with the pinned T4/vLLM/FSDP environment; only then should the
-router, controlled budgets, and paired benchmark be added.
+closing its current batch. Stage A proved that the upstream path can complete a
+full step in the pinned T4/vLLM/FSDP environment. Before measuring routing,
+Stage B must correct the observed upstream `n` propagation: the manager already
+expands the batch to 24 logical requests, but each async server also receives
+`n=3`. Leaving that behavior in place can generate redundant candidates and
+would make a timing comparison misleading.
 
 ## 3. Repository map
 
@@ -216,6 +223,8 @@ The principal patched runtime locations are:
 - `outputs/grpo-aws/results/scheduler-ceiling/`: Phase 2 models and replay.
 - `outputs/grpo-aws/results/phase3-controlled/`: controlled live matrix.
 - `outputs/grpo-aws/results/dynamic-queue/`: synchronous queue comparison.
+- `outputs/grpo-aws/results/async-feasibility/`: Stage A compatibility result,
+  dependency/failure ladder, exact success metrics, and integrity manifest.
 - `outputs/grpo-aws/results/*.zip`: exact offline handoff archives. They
   intentionally duplicate selected files.
 - `outputs/grpo-aws/packages.txt`: installed Python versions.
@@ -239,6 +248,17 @@ Follow the `Prepare a fresh environment` section of the runbook. In summary:
 4. Install the editable extracted source with `constraints-v100.txt`.
 5. Download the pinned model revision and prepare GSM8K.
 6. Run the one- or two-GPU smoke before any long experiment.
+
+The asynchronous T4 path additionally needs a system C compiler and the
+matching CPython headers for Triton's CUDA helper JIT:
+
+```bash
+sudo apt-get install -y gcc python3.12-dev
+```
+
+The successful Stage A run used `VLLM_USE_V1=1` and
+`VLLM_ATTENTION_BACKEND=TRITON_ATTN_VLLM_V1`. These override the synchronous
+defaults only inside the async wrapper.
 
 CPU-only analysis can be reproduced directly from the tracked logs and
 profiles. Each analyzer accepts `--storage-dir outputs/grpo-aws`; it should not
@@ -312,6 +332,24 @@ Across 48 paired post-warmup steps:
 This is valuable negative evidence: dynamic scheduling at the wrong abstraction
 boundary can be substantially worse than a static batch.
 
+### Asynchronous Stage A feasibility
+
+The final Stage A attempt initialized four vLLM V1 async servers, returned the
+24 logical trajectories from eight prompts times three responses, completed
+`training/global_step:1`, and exited normally. The successful step reported:
+
+- generation time: 20.033 s;
+- full step time: 24.490 s;
+- agent-loop request time: 8.705--12.024 s;
+- total prompt plus response tokens: 5,382;
+- response length: 125.375 mean, 107 min, 128 max;
+- maximum allocated GPU memory reported by the trainer: 4.426 GiB.
+
+This timing includes first-run initialization/JIT effects and the unresolved
+server-side `n=3` propagation. It is evidence of feasibility only. The complete
+failure ladder and successful raw log/profile are in
+`outputs/grpo-aws/results/async-feasibility/` and the referenced evidence files.
+
 ## 6. What may and may not be claimed
 
 Safe claims:
@@ -323,8 +361,8 @@ Safe claims:
 - Static equal-count scheduling has little latency headroom in this measured
   configuration.
 - Synchronous work stealing fragments vLLM batching and is decisively slower.
-- Async request admission is a motivated next design, not an already-proven
-  speedup.
+- Async request admission is compatible with this pinned four-T4 runtime and is
+  a motivated next design, not an already-proven speedup.
 
 Do not claim:
 
@@ -333,6 +371,8 @@ Do not claim:
 - isolated rollout GPU utilization from full-process `nvidia-smi` traces;
 - that counterfactual Phase 2 predictions are measured latency;
 - that controlled token budgets match natural GSM8K completions;
+- that the Stage A smoke timing is comparable to the synchronous benchmarks or
+  demonstrates an async speedup;
 - that four GPUs generally fail to scale beyond this small-model workload;
 - that the synchronous dynamic queue should replace veRL's dispatcher.
 
@@ -365,19 +405,28 @@ log file together.
 - `713536d3`: controlled variance and worker-count experiments.
 - `c144cf7e`: synchronous dynamic rollout queue.
 - `3782e2da`: raw logs, profiles, result packages, and provenance snapshot.
+- `e6ce4cfd`: consolidated architecture, implementation, evidence, and recovery
+  handoff guide.
 
-Later commits should update this section and the status at the top.
+The Stage A async launcher/evidence commit follows `e6ce4cfd`; use `git log`
+for its exact hash. Later commits should update this section and the status at
+the top.
 
 ## 9. Async prototype checkpoints
 
 ### Stage A: baseline feasibility
 
-- Add an opt-in launcher mode without changing synchronous defaults.
-- Start the upstream async engine on the four T4s.
-- Require all async servers to initialize, all 24 logical requests to return in
-  canonical order, and at least one complete GRPO step to finish without OOM or
-  deadlock.
-- Preserve the smoke log and GPU trace whether the result is GO or NO-GO.
+Status: **GO, completed 2026-11-28 UTC.**
+
+- The opt-in launcher leaves synchronous defaults unchanged.
+- Four upstream async engines initialized on the T4s.
+- All 24 logical requests were assembled into the canonical training batch and
+  one complete GRPO step finished without OOM or deadlock.
+- Seven separately tagged attempts preserve the compatibility progression from
+  backend/configuration failures through the successful run.
+- The successful process exited cleanly and released all Ray/GPU resources.
+- Stage B must force one candidate per already-expanded logical request before
+  treating the path as a performance baseline.
 
 ### Stage B: pressure-aware request routing
 

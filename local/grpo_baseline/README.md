@@ -17,6 +17,13 @@ The AWS setup uses the 580-server NVIDIA compute driver and an isolated Python
 PyTorch should be able to allocate a CUDA tensor. Run the commands from the
 repository root.
 
+The optional asynchronous vLLM V1 path also JIT-compiles a small CUDA helper.
+Install its host compiler dependencies before running the async smoke:
+
+```bash
+sudo apt-get install -y gcc python3.12-dev
+```
+
 ### Prepare a fresh environment
 
 With `uv` available, extract veRL v0.5.0 from the local Git tag and apply the
@@ -253,6 +260,23 @@ scheduler. Each queue pull invokes a separate `LLM.generate`, so smaller batches
 lose continuous-batching efficiency. The experiment isolates why efficient
 work stealing needs request-level admission through veRL's asynchronous rollout
 engine rather than repeated synchronous microbatches.
+
+### Validate asynchronous rollout feasibility
+
+Stage A starts one vLLM V1 async server per T4, sends 24 logical requests, and
+requires one complete GRPO step. It is opt-in and does not alter the default
+synchronous backend or launcher behavior.
+
+```bash
+bash local/grpo_baseline/run_aws_async_smoke.sh 1 0
+```
+
+The validated T4 configuration uses the V1-specific Triton attention backend.
+The wrapper captures a raw log and one-second GPU profile. See
+`outputs/grpo-aws/results/async-feasibility/` for the GO decision and the
+compatibility-attempt ladder. This smoke is not a performance comparison:
+Stage B must first prevent the async server from reapplying `rollout.n` after
+the manager has expanded the logical requests.
 
 ## Submit
 
@@ -796,6 +820,7 @@ not normally invoked directly. Common safe overrides include:
 - `MAX_RESPONSE_LENGTH`, `MAX_NUM_BATCHED_TOKENS`, and `MAX_NUM_SEQS`
 - `TOTAL_TRAINING_STEPS`, `ROLLOUT_SEED`, and `RUN_TAG`
 - `ROLLOUT_TEMPERATURE`, `ROLLOUT_TOP_P`, and `ROLLOUT_TOP_K`
+- `ROLLOUT_MODE` (`sync` by default) and `ASYNC_AGENT_WORKERS`
 
 Every launcher prints the resolved model, workload, context, GPU topology, and
 observability settings at the beginning of its log.
