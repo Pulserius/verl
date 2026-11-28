@@ -1,0 +1,5 @@
+policy,derived_batches,mean_max_response_tokens,mean_max_tail_weighted_token_cost
+round_robin,80,2123.25,4717.337
+history,80,2108.4,4694.012
+tail,80,2102.175,4687.675
+oracle_tail,80,1960.013,4466.688

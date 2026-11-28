@@ -1,0 +1,9 @@
+gpus,length_profile,seed,source_profile,samples,gpu_utilization_mean_pct,gpu_utilization_p50_pct,gpu_utilization_p95_pct,gpu_utilization_below_10_fraction,gpu_utilization_cv_across_workers,peak_memory_mib,mean_power_w
+2,high,0,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g2-high-b8-n3-seed0-steps30-interactive-gpu.csv,2052,62.20955165692008,47.0,100.0,0.029239766081871343,0.0029924640042614903,9521.0,54.8058820662768
+2,high,1,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g2-high-b8-n3-seed1-steps30-interactive-gpu.csv,2060,62.46941747572816,47.0,100.0,0.02912621359223301,0.007965062516027277,9521.0,54.79022330097087
+4,high,0,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-high-b8-n3-seed0-steps30-interactive-gpu.csv,3604,56.359600443951166,43.0,100.0,0.03718091009988901,0.014155775893308664,7435.0,51.82954495005549
+4,high,1,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-high-b8-n3-seed1-steps30-interactive-gpu.csv,3628,57.074421168687984,43.0,100.0,0.0344542447629548,0.00859486574255963,7435.0,51.76902425578831
+4,low,0,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-low-b8-n3-seed0-steps30-interactive-gpu.csv,2576,60.962732919254655,44.0,100.0,0.0531832298136646,0.009380586383996555,7435.0,51.764755434782614
+4,low,1,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-low-b8-n3-seed1-steps30-interactive-gpu.csv,2560,61.5796875,44.0,100.0,0.04453125,0.007941235783916312,7435.0,51.7108671875
+4,medium,0,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-medium-b8-n3-seed0-steps30-interactive-gpu.csv,2992,58.92747326203209,44.0,100.0,0.04512032085561497,0.006061817897526862,7435.0,51.66230614973262
+4,medium,1,grpo-aws-Qwen2.5-0.5B-Instruct-scheduler-phase3-controlled-g4-medium-b8-n3-seed1-steps30-interactive-gpu.csv,3000,58.93666666666667,43.0,100.0,0.042333333333333334,0.011142753509855465,7435.0,51.76647666666666

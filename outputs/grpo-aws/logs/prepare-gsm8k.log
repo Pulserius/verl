@@ -1,0 +1,6 @@
+Generating train split:   0%|          | 0/7473 [00:00<?, ? examples/s]Generating train split: 100%|██████████| 7473/7473 [00:00<00:00, 484909.01 examples/s]
+Generating test split:   0%|          | 0/1319 [00:00<?, ? examples/s]Generating test split: 100%|██████████| 1319/1319 [00:00<00:00, 357013.87 examples/s]
+Map:   0%|          | 0/7473 [00:00<?, ? examples/s]Map:  27%|██▋       | 2000/7473 [00:00<00:00, 18396.92 examples/s]Map:  52%|█████▏    | 3890/7473 [00:00<00:00, 18678.74 examples/s]Map:  89%|████████▉ | 6660/7473 [00:00<00:00, 18556.12 examples/s]Map: 100%|██████████| 7473/7473 [00:00<00:00, 18073.36 examples/s]
+Map:   0%|          | 0/1319 [00:00<?, ? examples/s]Map: 100%|██████████| 1319/1319 [00:00<00:00, 18065.85 examples/s]
+Creating parquet from Arrow format:   0%|          | 0/8 [00:00<?, ?ba/s]Creating parquet from Arrow format: 100%|██████████| 8/8 [00:00<00:00, 243.52ba/s]
+Creating parquet from Arrow format:   0%|          | 0/2 [00:00<?, ?ba/s]Creating parquet from Arrow format: 100%|██████████| 2/2 [00:00<00:00, 306.06ba/s]

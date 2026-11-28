@@ -1,0 +1,5 @@
+policy,workers,steps,mean_makespan_response_tokens,p95_makespan_response_tokens,mean_overhead_vs_ideal
+equal-count contiguous,2,25,5417.68,6265.6,0.07930932944318612
+equal-count round-robin,2,25,5169.52,5955.8,0.029866740255348592
+oracle LPT,2,25,5043.8,5956.0,0.0037912064186256256
+random equal-count,2,25,5277.71348,6183.2018,0.050831208536709284

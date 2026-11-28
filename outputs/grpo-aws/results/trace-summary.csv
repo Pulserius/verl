@@ -1,0 +1,2 @@
+steps,trajectories,prompt_tokens_mean,prompt_tokens_p50,prompt_tokens_p95,response_tokens_mean,response_tokens_sd,response_tokens_cv,response_tokens_p50,response_tokens_p90,response_tokens_p95,response_tokens_max,response_cap_fraction,reward_mean
+25,800,97.89,97.0,136.0,314.0225,115.84198807643918,0.3688970951968066,297.5,512.0,512.0,517,0.10875,0.0125
