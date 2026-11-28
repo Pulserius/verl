@@ -1,6 +1,6 @@
 # Group 19 adaptive rollout scheduling handoff
 
-Last updated: 2026-11-28 (UTC), after asynchronous prototype Stage A.
+Last updated: 2026-11-28 (UTC), after asynchronous prototype Stage B.
 
 This document is the portable project map for a student, reviewer, or a new
 Codex session after the original AWS instance is unavailable. It explains the
@@ -13,7 +13,7 @@ the result directories contain the machine-readable evidence.
 The project studies whether veRL GRPO rollout generation can be accelerated by
 assigning requests to rollout workers using predicted completion work instead
 of the original fixed partition. The implementation and experiments currently
-support five conclusions:
+support six conclusions:
 
 1. A causal, history-based scheduler can greatly reduce imbalance in assigned
    response-token load. Under the controlled high-variance four-GPU workload,
@@ -32,8 +32,12 @@ support five conclusions:
    the vLLM V1 Triton backend and installing its host compiler dependencies.
    Four servers returned 24 logical trajectories and completed one GRPO step;
    this is a compatibility result, not yet a scheduler speed result.
+6. A request-level pressure-aware async scheduler is now implemented. In its
+   final two-step functional pair, it reduced generation time by 1.61% and
+   1.09% and reduced first-step server token-load CV from 0.324 to 0.016.
+   This is a GO for longer evaluation, not yet a report-level speedup claim.
 
-Code and evidence through asynchronous Stage A are committed locally. Raw
+Code and evidence through asynchronous Stage B are committed locally. Raw
 console logs, one-second GPU traces, result tables, decision records,
 manifests, and the earlier handoff ZIPs are tracked. The cached Python
 environment, model weights, prepared dataset, and disposable patched source
@@ -196,10 +200,13 @@ patches are applied in order:
    budgets and response masks.
 5. `verl-v0.5-dynamic-rollout-queue.patch`: shared Ray queue and synchronous
    worker-pull implementation.
+6. `verl-v0.5-async-routing.patch`: deterministic async request identity,
+   exact response budgets, one-candidate semantics, canonical-order checks,
+   pressure-aware admission, completion feedback, and route traces.
 
-`rollout_scheduling.py` is copied into the extracted tree because the patched
-veRL files import it. Preserve the order: later patches are based on earlier
-ones.
+`rollout_scheduling.py` and `async_routing.py` are copied into the extracted
+tree because the patched veRL files import them. Preserve the order: later
+patches are based on earlier ones.
 
 The principal patched runtime locations are:
 
@@ -210,6 +217,14 @@ The principal patched runtime locations are:
 - `verl/workers/rollout/vllm_rollout/vllm_rollout_spmd.py`: request seeds and
   controlled token budgets.
 - `verl/workers/fsdp_workers.py`: synchronous dynamic queue worker loop.
+- `verl/experimental/agent_loop/agent_loop.py`: async deterministic request
+  construction, admission ordering, sticky routing, trace assembly, and output
+  validation.
+- `verl/workers/rollout/vllm_rollout/vllm_async_server.py`: enforces one vLLM
+  candidate per already-expanded logical request.
+- `verl/utils/async_routing.py`: pure least-request and feedback-calibrated
+  predicted-outstanding-time state machine copied from
+  `local/grpo_baseline/async_routing.py`.
 
 ### 3.5 Tracked evidence
 
@@ -225,6 +240,8 @@ The principal patched runtime locations are:
 - `outputs/grpo-aws/results/dynamic-queue/`: synchronous queue comparison.
 - `outputs/grpo-aws/results/async-feasibility/`: Stage A compatibility result,
   dependency/failure ladder, exact success metrics, and integrity manifest.
+- `outputs/grpo-aws/results/async-routing-stage-b/`: Stage B implementation
+  checkpoint, exact two-step paired metrics, server placement, and decision.
 - `outputs/grpo-aws/results/*.zip`: exact offline handoff archives. They
   intentionally duplicate selected files.
 - `outputs/grpo-aws/packages.txt`: installed Python versions.
@@ -244,7 +261,8 @@ Follow the `Prepare a fresh environment` section of the runbook. In summary:
 1. Use `uv`, as required by the repository instructions; do not copy or commit
    the old virtual environment.
 2. Extract the repository's `v0.5.0` tag to the configured storage directory.
-3. Apply the five patches above in order and copy `rollout_scheduling.py`.
+3. Apply the six patches above in order and copy `rollout_scheduling.py` and
+   `async_routing.py`.
 4. Install the editable extracted source with `constraints-v100.txt`.
 5. Download the pinned model revision and prepare GSM8K.
 6. Run the one- or two-GPU smoke before any long experiment.
@@ -350,6 +368,33 @@ server-side `n=3` propagation. It is evidence of feasibility only. The complete
 failure ladder and successful raw log/profile are in
 `outputs/grpo-aws/results/async-feasibility/` and the referenced evidence files.
 
+### Asynchronous Stage B pressure-aware routing
+
+Stage B corrected the duplicated `n=3` server sampling, so the already-expanded
+batch now creates exactly 24 one-candidate requests. It added deterministic
+logical IDs and seeds, exact per-request high-variance budgets, canonical-order
+validation, and a global routing state shared by all four async servers.
+
+The new `predicted_work` policy admits the longest estimated requests first and
+selects the server with the lowest projected outstanding completion seconds.
+Initial estimates use the held-out Phase 2 prompt/response coefficients;
+per-server bounded EWMA feedback updates the scale from observed completion
+time. The upstream-compatible `least_requests` policy remains the baseline.
+
+The final two-step seed-0 functional pair matched prompts, IDs, seeds, budgets,
+and realized lengths. Predicted-work changed generation time by -1.61% on step
+1 and -1.09% on step 2; full-step time changed by -1.32% and -0.77%. First-step
+server token placement changed from `1120/1120/896/416` to
+`896/896/896/864`, reducing population CV from 0.324 to 0.016. Routing and
+accounting cost about 0.40--0.46 ms total per 24-request batch. Both processes
+exited cleanly with zero active or outstanding requests.
+
+The response-token hashes differ because vLLM V1 sampling is scheduling
+dependent even with request seeds. Tensor shapes and realized response lengths
+match, so Stage C treats this as a paired workload-shape experiment rather than
+an identical-text comparison. Two measured pairs from one seed remain too
+small for a performance conclusion.
+
 ## 6. What may and may not be claimed
 
 Safe claims:
@@ -362,7 +407,9 @@ Safe claims:
   configuration.
 - Synchronous work stealing fragments vLLM batching and is decisively slower.
 - Async request admission is compatible with this pinned four-T4 runtime and is
-  a motivated next design, not an already-proven speedup.
+  a motivated and implemented request-level design.
+- The Stage B functional pair shows that pressure-aware routing balances
+  heterogeneous request budgets at negligible controller cost.
 
 Do not claim:
 
@@ -373,6 +420,7 @@ Do not claim:
 - that controlled token budgets match natural GSM8K completions;
 - that the Stage A smoke timing is comparable to the synchronous benchmarks or
   demonstrates an async speedup;
+- that the two-step Stage B functional pair establishes a scheduler speedup;
 - that four GPUs generally fail to scale beyond this small-model workload;
 - that the synchronous dynamic queue should replace veRL's dispatcher.
 
@@ -407,10 +455,11 @@ log file together.
 - `3782e2da`: raw logs, profiles, result packages, and provenance snapshot.
 - `e6ce4cfd`: consolidated architecture, implementation, evidence, and recovery
   handoff guide.
+- `65cc103f`: asynchronous rollout feasibility launcher, failure ladder, raw
+  evidence, and Stage A GO decision.
 
-The Stage A async launcher/evidence commit follows `e6ce4cfd`; use `git log`
-for its exact hash. Later commits should update this section and the status at
-the top.
+The Stage B implementation/evidence commit follows `65cc103f`; use `git log`
+for its exact hash until this section is updated at the next checkpoint.
 
 ## 9. Async prototype checkpoints
 
@@ -430,12 +479,19 @@ Status: **GO, completed 2026-11-28 UTC.**
 
 ### Stage B: pressure-aware request routing
 
-- Add a baseline selector for upstream least-request routing.
-- Add predicted-outstanding-work routing across async server replicas.
-- Keep sticky sessions for multi-turn compatibility.
-- Add per-request controlled budgets and deterministic identity/seeding.
-- Record server assignment, predicted work, completion tokens/time, outstanding
-  load, and router overhead.
+Status: **GO, completed 2026-11-28 UTC.**
+
+- Corrected server-side candidate multiplication and validated 24 unique
+  one-candidate requests per step.
+- Added upstream-compatible least-request and predicted-outstanding-completion-
+  time routing, including sticky sessions and bounded feedback calibration.
+- Added exact controlled budgets, deterministic identity/seeding, canonical
+  output checks, and complete per-request/server traces.
+- Five pure state-machine tests pass; the patch reconstructs and compiles on
+  top of the complete v0.5 experiment stack.
+- The final two-step smoke favored predicted-work by 1.09--1.61% generation
+  time while materially improving load balance. This passes the functional GO
+  gate only; Stage C determines whether the effect persists after warmup.
 
 ### Stage C: paired evaluation
 

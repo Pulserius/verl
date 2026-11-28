@@ -45,6 +45,8 @@ TOTAL_TRAINING_STEPS="${TOTAL_TRAINING_STEPS:-25}"
 ROLLOUT_SEED="${ROLLOUT_SEED:-0}"
 ROLLOUT_MODE="${ROLLOUT_MODE:-sync}"
 ASYNC_AGENT_WORKERS="${ASYNC_AGENT_WORKERS:-8}"
+ASYNC_ROUTING_POLICY="${ASYNC_ROUTING_POLICY:-least_requests}"
+ASYNC_ROUTING_FEEDBACK_ALPHA="${ASYNC_ROUTING_FEEDBACK_ALPHA:-0.2}"
 ROLLOUT_POLICY="${ROLLOUT_POLICY:-}"
 BENCHMARK_ROLLOUT_POLICIES="${BENCHMARK_ROLLOUT_POLICIES:-false}"
 BENCHMARK_DYNAMIC_QUEUE="${BENCHMARK_DYNAMIC_QUEUE:-false}"
@@ -107,7 +109,8 @@ for value in \
     "${ACTOR_LR}" \
     "${KL_LOSS_COEF}" \
     "${VAL_TEMPERATURE}" \
-    "${VAL_TOP_P}"; do
+    "${VAL_TOP_P}" \
+    "${ASYNC_ROUTING_FEEDBACK_ALPHA}"; do
     if [[ ! "${value}" =~ ^[0-9]+([.][0-9]*)?([eE][+-]?[0-9]+)?$ ]]; then
         echo "Expected a nonnegative number, got: ${value}" >&2
         exit 2
@@ -139,6 +142,10 @@ case "${ROLLOUT_MODE}" in
     sync|async) ;;
     *) echo "Unknown rollout mode: ${ROLLOUT_MODE}" >&2; exit 2 ;;
 esac
+case "${ASYNC_ROUTING_POLICY}" in
+    least_requests|predicted_work) ;;
+    *) echo "Unknown async routing policy: ${ASYNC_ROUTING_POLICY}" >&2; exit 2 ;;
+esac
 
 if [[ "${ROLLOUT_MODE}" == async && "${VLLM_USE_V1:-}" != 1 ]]; then
     echo "Async vLLM rollout requires VLLM_USE_V1=1; current value: ${VLLM_USE_V1:-unset}" >&2
@@ -146,6 +153,10 @@ if [[ "${ROLLOUT_MODE}" == async && "${VLLM_USE_V1:-}" != 1 ]]; then
 fi
 if [[ "${ROLLOUT_MODE}" == async ]] && { [[ -n "${ROLLOUT_POLICY}" ]] || [[ "${BENCHMARK_ROLLOUT_POLICIES}" == true ]] || [[ "${BENCHMARK_DYNAMIC_QUEUE}" == true ]]; }; then
     echo "The existing synchronous scheduler hooks cannot be combined with async rollout mode." >&2
+    exit 2
+fi
+if [[ "${ROLLOUT_MODE}" == async && "${ASYNC_ROUTING_POLICY}" == predicted_work && "${ASYNC_AGENT_WORKERS}" != 1 ]]; then
+    echo "Predicted-work async routing requires ASYNC_AGENT_WORKERS=1 for globally consistent pressure state." >&2
     exit 2
 fi
 
@@ -193,6 +204,7 @@ echo "WORKLOAD=${TRAIN_BATCH_SIZE} prompts x ${ROLLOUT_N} responses = ${TOTAL_TR
 echo "CONTEXT=${MAX_PROMPT_LENGTH} prompt + ${MAX_RESPONSE_LENGTH} response = ${MAX_MODEL_LEN} max tokens"
 echo "SYSTEM=${N_GPUS} GPUs, tensor_parallel=${TENSOR_PARALLEL_SIZE}, actor_lr=${ACTOR_LR}"
 echo "ROLLOUT_MODE=${ROLLOUT_MODE}, async_agent_workers=${ASYNC_AGENT_WORKERS}, vllm_v1=${VLLM_USE_V1:-unset}"
+echo "ASYNC_ROUTING=${ASYNC_ROUTING_POLICY}, feedback_alpha=${ASYNC_ROUTING_FEEDBACK_ALPHA}"
 echo "ROLLOUT_LENGTH_PROFILE=${ROLLOUT_LENGTH_PROFILE}"
 echo "OBSERVABILITY=validate_before=${VALIDATE_BEFORE}, test_freq=${TEST_FREQ}, save_freq=${SAVE_FREQ}, dump_rollouts=${DUMP_ROLLOUTS}"
 
@@ -283,7 +295,11 @@ TRAIN_CMD=(
 )
 
 if [[ "${ROLLOUT_MODE}" == async ]]; then
-    TRAIN_CMD+=(data.return_raw_chat=True)
+    TRAIN_CMD+=(
+        data.return_raw_chat=True
+        "+actor_rollout_ref.rollout.agent.routing_policy=${ASYNC_ROUTING_POLICY}"
+        "+actor_rollout_ref.rollout.agent.routing_feedback_alpha=${ASYNC_ROUTING_FEEDBACK_ALPHA}"
+    )
 fi
 
 if [[ "${DUMP_ROLLOUTS}" == true ]]; then

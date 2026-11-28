@@ -1,0 +1,487 @@
+diff --git a/verl/experimental/agent_loop/agent_loop.py b/verl/experimental/agent_loop/agent_loop.py
+index ef86381..e0f6fb8 100644
+--- a/verl/experimental/agent_loop/agent_loop.py
++++ b/verl/experimental/agent_loop/agent_loop.py
+@@ -12,11 +12,12 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ import asyncio
+-import heapq
++import json
+ import logging
+ import os
+-import random
+ from abc import ABC, abstractmethod
++from hashlib import sha256
++from time import perf_counter
+ from typing import Any
+ 
+ import hydra
+@@ -32,6 +33,7 @@ from transformers import AutoTokenizer
+ from verl.protocol import DataProto
+ from verl.single_controller.ray.base import RayWorkerGroup
+ from verl.utils import hf_tokenizer
++from verl.utils.async_routing import AsyncRoutingState
+ from verl.utils.fs import copy_to_local
+ from verl.utils.rollout_trace import RolloutTraceConfig, rollout_trace_attr, rollout_trace_op
+ from verl.workers.rollout.async_server import async_server_class
+@@ -39,11 +41,17 @@ from verl.workers.rollout.async_server import async_server_class
+ logger = logging.getLogger(__file__)
+ logger.setLevel(os.getenv("VERL_LOGGING_LEVEL", "WARN"))
+ 
++CONTROLLED_LENGTH_PROFILES = {
++    "controlled_low": (224, 256, 288),
++    "controlled_medium": (128, 256, 384),
++    "controlled_high": (32, 256, 512),
++}
++
+ 
+ class AsyncLLMServerManager:
+     """
+     A class to manage multiple OpenAI compatible LLM servers. This class provides
+-    - Load balance: least requests load balancing
++    - Load balance: upstream least-request or predicted-outstanding-work routing
+     - Sticky session: send multi-turn chat completions to same server for automatic prefix caching
+     """
+ 
+@@ -57,25 +65,65 @@ class AsyncLLMServerManager:
+         """
+         self.config = config
+         self.server_handles = server_handles
+-        random.shuffle(self.server_handles)
+-
+-        # Least requests load balancing
+-        self.weighted_serveres = [[0, (hash(server), server)] for server in server_handles]
+-        heapq.heapify(self.weighted_serveres)
++        agent_config = config.actor_rollout_ref.rollout.agent
++        self.routing_policy = agent_config.get("routing_policy", "least_requests")
++        feedback_alpha = float(agent_config.get("routing_feedback_alpha", 0.2))
++        self.routing_state = AsyncRoutingState(len(server_handles), self.routing_policy, feedback_alpha)
+ 
+         # LRU cache to map request_id to server
+         self.request_id_to_server = LRUCache(maxsize=max_cache_size)
++        self._admission_condition = asyncio.Condition()
++        self._admission_order = []
++        self._admission_cursor = 0
++        self._batch_started_at = 0.0
++        self._route_records = []
++
++    def begin_batch(self, request_specs: list[tuple[int, int, int]]) -> None:
++        """Declare the deterministic first-turn admission order for one batch."""
++        if any(server.active_requests for server in self.routing_state.servers):
++            raise RuntimeError("Cannot begin an async rollout batch with active requests")
++        if self._route_records:
++            raise RuntimeError("Previous async route records were not consumed")
++        if self.routing_policy == "predicted_work":
++            request_specs = sorted(
++                request_specs,
++                key=lambda item: (-self.routing_state.estimate_base_seconds(item[1], item[2]), item[0]),
++            )
++        else:
++            request_specs = sorted(request_specs)
++        self._admission_order = [int(item[0]) for item in request_specs]
++        self._admission_cursor = 0
++        self._batch_started_at = perf_counter()
+ 
+-    def _choose_server(self, request_id: str) -> ray.actor.ActorHandle:
+-        # TODO: implement server pressure awareness load balancing
+-        if request_id in self.request_id_to_server:
+-            return self.request_id_to_server[request_id]
+-
+-        server = self.weighted_serveres[0][1][1]
+-        self.weighted_serveres[0][0] += 1
+-        heapq.heapreplace(self.weighted_serveres, self.weighted_serveres[0])
+-        self.request_id_to_server[request_id] = server
+-        return server
++    async def _admit(
++        self,
++        request_id: str,
++        request_index: int,
++        prompt_tokens: int,
++        response_budget: int,
++    ):
++        admission_started_at = perf_counter()
++        sticky_server_index = self.request_id_to_server.get(request_id)
++        if sticky_server_index is None:
++            async with self._admission_condition:
++                await self._admission_condition.wait_for(
++                    lambda: self._admission_cursor < len(self._admission_order)
++                    and self._admission_order[self._admission_cursor] == request_index
++                )
++                route_started_at = perf_counter()
++                decision = self.routing_state.assign(prompt_tokens, response_budget)
++                self.request_id_to_server[request_id] = decision.server_index
++                self._admission_cursor += 1
++                self._admission_condition.notify_all()
++        else:
++            route_started_at = perf_counter()
++            decision = self.routing_state.assign(
++                prompt_tokens,
++                response_budget,
++                sticky_server_index=int(sticky_server_index),
++            )
++        admitted_at = perf_counter()
++        return decision, admitted_at - admission_started_at, admitted_at - route_started_at
+ 
+     @rollout_trace_op
+     async def generate(
+@@ -84,6 +132,8 @@ class AsyncLLMServerManager:
+         *,
+         prompt_ids: list[int],
+         sampling_params: dict[str, Any],
++        request_index: int,
++        response_budget: int,
+     ) -> list[int]:
+         """Generate tokens from prompt ids.
+ 
+@@ -95,13 +145,63 @@ class AsyncLLMServerManager:
+         Returns:
+             List[int]: List of generated token ids.
+         """
+-        server = self._choose_server(request_id)
+-        output = await server.generate.remote(
+-            request_id=request_id,
+-            prompt_ids=prompt_ids,
+-            sampling_params=sampling_params,
++        decision, admission_wait_s, route_overhead_s = await self._admit(
++            request_id,
++            int(request_index),
++            len(prompt_ids),
++            int(response_budget),
+         )
+-        return output
++        server = self.server_handles[decision.server_index]
++        dispatched_at = perf_counter()
++        output = None
++        success = False
++        try:
++            output = await server.generate.remote(
++                request_id=request_id,
++                prompt_ids=prompt_ids,
++                sampling_params=sampling_params,
++            )
++            success = True
++            return output
++        finally:
++            finished_at = perf_counter()
++            record = self.routing_state.complete(
++                decision,
++                elapsed_seconds=finished_at - dispatched_at,
++                response_tokens=len(output) if output is not None else -1,
++                success=success,
++            )
++            record.update(
++                {
++                    "policy": self.routing_policy,
++                    "request_id": request_id,
++                    "request_index": int(request_index),
++                    "request_seed": int(sampling_params.get("seed", -1)),
++                    "admission_wait_s": admission_wait_s,
++                    "route_overhead_s": route_overhead_s,
++                    "dispatch_offset_s": dispatched_at - self._batch_started_at,
++                    "finish_offset_s": finished_at - self._batch_started_at,
++                }
++            )
++            self._route_records.append(record)
++
++    def finish_batch(self) -> dict[str, Any]:
++        """Validate and return the completed request trace for one batch."""
++        if self._admission_cursor != len(self._admission_order):
++            raise RuntimeError("Not every async request reached the admission router")
++        if any(server.active_requests for server in self.routing_state.servers):
++            raise RuntimeError("Async rollout batch finished with active requests")
++        records = sorted(self._route_records, key=lambda item: (item["request_index"], item["dispatch_offset_s"]))
++        trace = {
++            "policy": self.routing_policy,
++            "admission_order": self._admission_order,
++            "records": records,
++            "server_state": self.routing_state.snapshot(),
++        }
++        self._route_records = []
++        self._admission_order = []
++        self._admission_cursor = 0
++        return trace
+ 
+ 
+ class AgentLoopMetrics(BaseModel):
+@@ -124,6 +224,12 @@ class AgentLoopOutput(BaseModel):
+     """Number of chat turns, including user, assistant, tool."""
+     metrics: AgentLoopMetrics
+     """Auxiliary performance metrics"""
++    request_id: str = ""
++    """Deterministic logical request identity."""
++    request_index: int = -1
++    """Canonical position in the expanded trainer batch."""
++    response_budget: int = 0
++    """Requested maximum response tokens."""
+ 
+ 
+ # make hydra.utils.instantiate happy
+@@ -274,6 +380,29 @@ class AgentLoopWorker:
+         tasks = []
+         agent_names = batch.non_tensor_batch["agent_name"]
+         raw_prompts = batch.non_tensor_batch["raw_prompt"]
++        request_ids = batch.non_tensor_batch["async_request_id"]
++        request_indices = batch.non_tensor_batch["async_request_index"]
++        request_seeds = batch.non_tensor_batch["async_request_seed"]
++        prompt_lengths = batch.batch["attention_mask"].sum(dim=-1).tolist()
++        length_profile = config.get("length_profile", "natural")
++        if length_profile not in {"natural", *CONTROLLED_LENGTH_PROFILES}:
++            raise ValueError(f"Unknown rollout length profile: {length_profile}")
++        controlled = length_profile != "natural"
++        if controlled:
++            profile = CONTROLLED_LENGTH_PROFILES[length_profile]
++            if max(profile) > config.response_length:
++                raise ValueError(f"Length profile {length_profile} requires response length {max(profile)}")
++            response_budgets = [profile[(int(length) // 16) % len(profile)] for length in prompt_lengths]
++        else:
++            response_budgets = [int(config.response_length)] * len(batch)
++        self.server_manager.begin_batch(
++            [
++                (int(request_index), int(prompt_length), int(response_budget))
++                for request_index, prompt_length, response_budget in zip(
++                    request_indices, prompt_lengths, response_budgets, strict=True
++                )
++            ]
++        )
+         if "index" in batch.non_tensor_batch:
+             index = batch.non_tensor_batch["index"]
+         else:
+@@ -283,13 +412,35 @@ class AgentLoopWorker:
+             batch.meta_info.get("global_steps", -1), index, batch.meta_info.get("validate", False)
+         )
+ 
+-        for agent_name, messages, trajectory in zip(agent_names, raw_prompts, trajectory_info, strict=True):
++        for agent_name, messages, trajectory, request_id, request_index, request_seed, response_budget in zip(
++            agent_names,
++            raw_prompts,
++            trajectory_info,
++            request_ids,
++            request_indices,
++            request_seeds,
++            response_budgets,
++            strict=True,
++        ):
+             tasks.append(
+-                asyncio.create_task(self._run_agent_loop(agent_name, messages.tolist(), sampling_params, trajectory))
++                asyncio.create_task(
++                    self._run_agent_loop(
++                        agent_name,
++                        messages.tolist(),
++                        sampling_params,
++                        trajectory,
++                        str(request_id),
++                        int(request_index),
++                        int(request_seed),
++                        int(response_budget),
++                        controlled,
++                    )
++                )
+             )
+         outputs = await asyncio.gather(*tasks)
+ 
+         output = self._postprocess(outputs)
++        output.meta_info["async_route_trace"] = self.server_manager.finish_batch()
+         return output
+ 
+     async def _run_agent_loop(
+@@ -298,6 +449,11 @@ class AgentLoopWorker:
+         messages: list[dict[str, Any]],
+         sampling_params: dict[str, Any],
+         trajectory: dict[str, Any],
++        request_id: str,
++        request_index: int,
++        request_seed: int,
++        response_budget: int,
++        controlled: bool,
+     ) -> AgentLoopOutput:
+         with rollout_trace_attr(
+             step=trajectory["step"],
+@@ -317,7 +473,19 @@ class AgentLoopWorker:
+                 server_manager=self.server_manager,
+                 tokenizer=self.tokenizer,
+             )
+-            output = await agent_loop.run(messages, sampling_params)
++            agent_loop.request_id = request_id
++            agent_loop.request_index = request_index
++            agent_loop.response_budget = response_budget
++            request_sampling_params = dict(sampling_params)
++            request_sampling_params.update(
++                seed=request_seed,
++                max_tokens=response_budget,
++                ignore_eos=controlled,
++            )
++            output = await agent_loop.run(messages, request_sampling_params)
++            output.request_id = request_id
++            output.request_index = request_index
++            output.response_budget = response_budget
+             return output
+ 
+     def _postprocess(self, inputs: list[AgentLoopOutput]) -> DataProto:
+@@ -382,7 +550,19 @@ class AgentLoopWorker:
+ 
+         num_turns = np.array([input.num_turns for input in inputs], dtype=np.int32)
+         metrics = [input.metrics.model_dump() for input in inputs]
+-        return DataProto(batch=batch, non_tensor_batch={"__num_turns__": num_turns}, meta_info={"metrics": metrics})
++        request_ids = np.array([input.request_id for input in inputs], dtype=object)
++        request_indices = np.array([input.request_index for input in inputs], dtype=object)
++        response_budgets = np.array([input.response_budget for input in inputs], dtype=object)
++        return DataProto(
++            batch=batch,
++            non_tensor_batch={
++                "__num_turns__": num_turns,
++                "async_request_id": request_ids,
++                "async_request_index": request_indices,
++                "async_response_budget": response_budgets,
++            },
++            meta_info={"metrics": metrics},
++        )
+ 
+ 
+ async def get_trajectory_info(step, index, validate):
+@@ -494,6 +674,24 @@ class AgentLoopManager:
+         """
+         if self.config.actor_rollout_ref.rollout.free_cache_engine:
+             self.wake_up()
++        request_count = len(prompts)
++        step = int(prompts.meta_info.get("global_steps", -1))
++        validate = bool(prompts.meta_info.get("validate", False))
++        base_seed = int(self.config.actor_rollout_ref.rollout.get("seed", 0))
++        seed_step = max(step, 0)
++        rng = np.random.default_rng([base_seed, seed_step, int(validate)])
++        request_seeds = rng.integers(0, 2**31 - 1, size=request_count, dtype=np.int64)
++        dataset_indices = prompts.non_tensor_batch.get("index", np.arange(request_count))
++        request_ids = np.array(
++            [
++                f"{'val' if validate else 'train'}:{step}:{position}:{dataset_index}"
++                for position, dataset_index in enumerate(dataset_indices)
++            ],
++            dtype=object,
++        )
++        prompts.non_tensor_batch["async_request_id"] = request_ids
++        prompts.non_tensor_batch["async_request_index"] = np.arange(request_count, dtype=object)
++        prompts.non_tensor_batch["async_request_seed"] = request_seeds.astype(object)
+         chunkes = prompts.chunk(len(self.agent_loop_workers))
+         outputs = ray.get(
+             [
+@@ -501,10 +699,33 @@ class AgentLoopManager:
+                 for worker, chunk in zip(self.agent_loop_workers, chunkes, strict=True)
+             ]
+         )
++        route_traces = [chunk.meta_info.pop("async_route_trace") for chunk in outputs]
+         output = DataProto.concat(outputs)
+         if self.config.actor_rollout_ref.rollout.free_cache_engine:
+             self.sleep()
+ 
++        returned_indices = output.non_tensor_batch["async_request_index"].astype(np.int64)
++        if not np.array_equal(returned_indices, np.arange(request_count)):
++            raise RuntimeError("Async rollout outputs did not preserve canonical request order")
++        if not torch.equal(output.batch["prompts"].cpu(), prompts.batch["input_ids"].cpu()):
++            raise RuntimeError("Async rollout outputs did not match the original prompt order")
++        responses = output.batch["responses"]
++        response_lengths = output.batch["attention_mask"][:, -responses.shape[1] :].sum(dim=-1).tolist()
++        route_record = {
++            "policy": self.config.actor_rollout_ref.rollout.agent.get("routing_policy", "least_requests"),
++            "step": step,
++            "validate": validate,
++            "request_count": request_count,
++            "prompt_sha256": sha256(prompts.batch["input_ids"].cpu().numpy().tobytes()).hexdigest(),
++            "response_sha256": sha256(responses.cpu().numpy().tobytes()).hexdigest(),
++            "request_ids": request_ids.tolist(),
++            "request_seeds": request_seeds.tolist(),
++            "response_budgets": output.non_tensor_batch["async_response_budget"].astype(int).tolist(),
++            "response_lengths": [int(length) for length in response_lengths],
++            "worker_traces": route_traces,
++        }
++        print("async_rollout_benchmark " + json.dumps(route_record, sort_keys=True), flush=True)
++
+         # calculate performance metrics
+         metrics = [output.meta_info["metrics"] for output in outputs]  # List[List[Dict[str, str]]]
+         timing = self._performance_metrics(metrics, output)
+diff --git a/verl/experimental/agent_loop/single_turn_agent_loop.py b/verl/experimental/agent_loop/single_turn_agent_loop.py
+index 411388e..83aa7a3 100644
+--- a/verl/experimental/agent_loop/single_turn_agent_loop.py
++++ b/verl/experimental/agent_loop/single_turn_agent_loop.py
+@@ -34,14 +34,18 @@ class SingleTurnAgentLoop(AgentLoopBase):
+ 
+     async def run(self, messages: list[dict[str, Any]], sampling_params: dict[str, Any]) -> AgentLoopOutput:
+         metrics = {}
+-        request_id = uuid4().hex
++        request_id = getattr(self, "request_id", uuid4().hex)
+         prompt_ids = await self.loop.run_in_executor(
+             None, lambda: self.tokenizer.apply_chat_template(messages, add_generation_prompt=True, tokenize=True)
+         )
+ 
+         with simple_timer("generate_sequences", metrics):
+             response_ids = await self.server_manager.generate(
+-                request_id=request_id, prompt_ids=prompt_ids, sampling_params=sampling_params
++                request_id=request_id,
++                prompt_ids=prompt_ids,
++                sampling_params=sampling_params,
++                request_index=getattr(self, "request_index", -1),
++                response_budget=getattr(self, "response_budget", self.response_length),
+             )
+         response_mask = [1] * len(response_ids)
+ 
+diff --git a/verl/experimental/agent_loop/tool_agent_loop.py b/verl/experimental/agent_loop/tool_agent_loop.py
+index 3437c0b..b39d8f1 100644
+--- a/verl/experimental/agent_loop/tool_agent_loop.py
++++ b/verl/experimental/agent_loop/tool_agent_loop.py
+@@ -58,7 +58,7 @@ class ToolAgentLoop(AgentLoopBase):
+     @rollout_trace_op
+     async def run(self, messages: list[dict[str, Any]], sampling_params: dict[str, Any]) -> AgentLoopOutput:
+         metrics = {}
+-        request_id = uuid4().hex
++        request_id = getattr(self, "request_id", uuid4().hex)
+         prompt_ids = await self.loop.run_in_executor(
+             None,
+             lambda: self.tokenizer.apply_chat_template(
+@@ -71,7 +71,11 @@ class ToolAgentLoop(AgentLoopBase):
+         while True:
+             with simple_timer("generate_sequences", metrics):
+                 response_ids = await self.server_manager.generate(
+-                    request_id=request_id, prompt_ids=prompt_ids, sampling_params=sampling_params
++                    request_id=request_id,
++                    prompt_ids=prompt_ids,
++                    sampling_params=sampling_params,
++                    request_index=getattr(self, "request_index", -1),
++                    response_budget=getattr(self, "response_budget", self.response_length),
+                 )
+             prompt_ids += response_ids
+             response_mask += [1] * len(response_ids)
+diff --git a/verl/workers/rollout/vllm_rollout/vllm_async_server.py b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+index 988dac4..9ded8ea 100644
+--- a/verl/workers/rollout/vllm_rollout/vllm_async_server.py
++++ b/verl/workers/rollout/vllm_rollout/vllm_async_server.py
+@@ -229,7 +229,7 @@ class AsyncvLLMServer(AsyncServerBase):
+             max_new_tokens=config.response_length,
+         )
+         for k in config.keys():
+-            if hasattr(SamplingParams(), str(k)):
++            if str(k) != "n" and hasattr(SamplingParams(), str(k)):
+                 kwargs[k] = config.get(k)
+         print(f"override_generation_config: {kwargs}")
+ 
+@@ -315,7 +315,12 @@ class AsyncvLLMServer(AsyncServerBase):
+ 
+     async def generate(self, prompt_ids: list[int], sampling_params: dict[str, Any], request_id: str) -> list[int]:
+         max_tokens = self.max_model_len - len(prompt_ids)
+-        sampling_params = SamplingParams(max_tokens=max_tokens, **sampling_params)
++        request_sampling_params = dict(sampling_params)
++        request_sampling_params["max_tokens"] = min(
++            int(request_sampling_params.get("max_tokens", max_tokens)), max_tokens
++        )
++        request_sampling_params["n"] = 1
++        sampling_params = SamplingParams(**request_sampling_params)
+         prompt = TokensPrompt(prompt_token_ids=prompt_ids)
+         generator = self.engine.generate(prompt=prompt, sampling_params=sampling_params, request_id=request_id)
+ 
+@@ -324,6 +329,8 @@ class AsyncvLLMServer(AsyncServerBase):
+         async for output in generator:
+             final_res = output
+         assert final_res is not None
++        if len(final_res.outputs) != 1:
++            raise RuntimeError(f"Async logical request returned {len(final_res.outputs)} candidates instead of one")
+ 
+         return final_res.outputs[0].token_ids
+ 

@@ -39,7 +39,9 @@ git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/ve
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-scheduler-optimization.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-controlled-length-profiles.patch
 git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-dynamic-rollout-queue.patch
+git apply --directory=outputs/grpo-aws/source/verl-v0.5.0 local/grpo_baseline/verl-v0.5-async-routing.patch
 cp local/grpo_baseline/rollout_scheduling.py "$VERL_V100_SOURCE/verl/utils/rollout_scheduling.py"
+cp local/grpo_baseline/async_routing.py "$VERL_V100_SOURCE/verl/utils/async_routing.py"
 uv --no-config venv --python 3.12 "$VERL_V100_ENV"
 uv --no-config pip install --python "$VERL_V100_ENV/bin/python" \
     --constraint local/grpo_baseline/constraints-v100.txt \
@@ -277,6 +279,23 @@ The wrapper captures a raw log and one-second GPU profile. See
 compatibility-attempt ladder. This smoke is not a performance comparison:
 Stage B must first prevent the async server from reapplying `rollout.n` after
 the manager has expanded the logical requests.
+
+Stage B uses one agent-loop worker so all four servers share one pressure view.
+Run either the upstream cumulative least-request policy or the completion-time
+policy on the exact 32/256/512-token controlled workload:
+
+```bash
+bash local/grpo_baseline/run_aws_async_routing.sh least_requests 0 2
+bash local/grpo_baseline/run_aws_async_routing.sh predicted_work 0 2
+```
+
+The runtime prints one `async_rollout_benchmark` JSON record per step with
+logical IDs/seeds, budgets, server assignments, predicted work, completion
+times, outstanding pressure, feedback calibration, and routing overhead.
+The validated Stage B smoke and exact CSVs are under
+`outputs/grpo-aws/results/async-routing-stage-b/`. For the longer Stage C
+evaluation, use eight steps per policy and reverse policy launch order across
+the two seeds; the analyzer excludes steps 1--2 as warmup.
 
 ## Submit
 
