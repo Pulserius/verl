@@ -1,5 +1,9 @@
 # Course-project GRPO experiment runbook
 
+For the architecture, implementation map, experiment reasoning, validated
+findings, and cross-machine recovery procedure, start with
+[`HANDOFF.md`](HANDOFF.md).
+
 On PSC, these scripts keep the veRL environment, model cache, data, logs, and profiles
 under `/ocean/projects/cis260267p/hchen58/verl_project`. Nothing is installed
 with Conda and no Python environment is written to the 25 GB home filesystem.
